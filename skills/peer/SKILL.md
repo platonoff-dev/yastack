@@ -69,6 +69,10 @@ On success the last stdout line is `peer provider=<name> vendor=<vendor> model=<
 
 You own a peer's output like any subagent's. Verify a claim before acting on it, and write your own summary. Never paste the output through as your answer.
 
+## Record the run for an orchestrator
+
+When `MUX_HELPER_TRANSCRIPTS` names a directory, each `run` and `review` attempt of a provider with `transcript_args` writes two files there under one name, `<mode>-<UTC time>-<pid>-<provider>`. `<name>.jsonl` gets the CLI's `--json` event stream as it comes. `<name>.json` is a sidecar with `provider`, `model`, `mode`, and `started_at`, written again with `ended_at` when the attempt ends. Nothing changes for the caller: the final message still goes to `--out`. A file the script can't write is logged as `peer: no transcript ...` and the peer runs anyway. Under `--json` the CLI no longer prints the model to stderr, so the success line names the configured model, or `default` when none is set.
+
 ## Configure
 
 `providers.toml` next to this file holds the providers and how to run each one. Your model and effort choices, and the `order` list once there are several providers, go in `~/.config/yastack/peers.toml`, outside the repo:
