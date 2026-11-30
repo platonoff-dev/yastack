@@ -2,6 +2,7 @@
 """Run a brief on a model from another vendor through that vendor's CLI. See ../SKILL.md."""
 
 import argparse
+import json
 import os
 import re
 import shutil
@@ -9,6 +10,7 @@ import subprocess
 import sys
 import time
 import tomllib
+from datetime import UTC, datetime
 from pathlib import Path
 
 SKILL = Path(__file__).resolve().parent.parent
@@ -18,6 +20,7 @@ PARENT_VENDOR = "anthropic"
 NO_PEER = 3
 DIRTY_FAILURE = 4
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
+TRANSCRIPTS = "MUX_HELPER_TRANSCRIPTS"
 
 
 class Unavailable(Exception):
@@ -84,26 +87,87 @@ def check(provider):
         raise Unavailable(f"`{' '.join(detect)}` failed; not logged in")
 
 
-def argv(provider, mode, values):
+def argv(provider, mode, values, transcript):
     parts = list(provider["review"]) if mode == "review" else provider["base"] + provider[mode]
     if provider.get("model"):
         parts += provider["model_args"]
     if provider.get("effort") and "effort_args" in provider:
         parts += provider["effort_args"]
+    if transcript:
+        # A local `review` override may already carry the flag; Codex rejects it twice.
+        parts += [arg for arg in provider["transcript_args"] if arg not in parts]
     if mode != "review":
         parts += provider["prompt_args"]
     return [PLACEHOLDER.sub(lambda m: values[m[1]], part) for part in parts]
 
 
-def failure(run):
-    for text in (run.stderr, run.stdout):
+def failure(run, stream):
+    if stream:
+        for line in reversed(stream.read_text().splitlines()):
+            try:
+                event = json.loads(line)
+            except ValueError:
+                continue
+            if not isinstance(event, dict):
+                continue
+            if event.get("type") == "turn.failed" and isinstance(event.get("error"), dict):
+                return str(event["error"].get("message"))[:300]
+            if event.get("type") == "error":
+                return str(event.get("message"))[:300]
+    for text in (run.stderr, run.stdout or ""):
         lines = [line for line in text.splitlines() if line.strip()]
         if lines:
             return lines[-1].strip()[:300]
     return "no output"
 
 
-def attempt(provider, mode, cwd, prompt, out, timeout, base_ref):
+def now():
+    return datetime.now(UTC).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+class Transcript:
+    """A run's event stream and sidecar, `<name>.jsonl` and `<name>.json`, for the orchestrator."""
+
+    def __init__(self, directory, name, provider, mode):
+        stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
+        base = Path(directory) / f"{mode}-{stamp}-{os.getpid()}-{name}"
+        self.sidecar = base.with_suffix(".json")
+        self.stream = base.with_suffix(".jsonl")
+        self.file = self.stream.open("w")
+        self.fields = {
+            "provider": name,
+            "model": provider.get("model", ""),
+            "mode": mode,
+            "started_at": now(),
+        }
+        self.write()
+
+    def write(self):
+        self.sidecar.write_text(json.dumps(self.fields) + "\n")
+
+    def end(self, model):
+        self.file.close()
+        self.fields["model"] = model or self.fields["model"]
+        self.fields["ended_at"] = now()
+        try:
+            self.write()
+        except OSError as e:
+            log(f"transcript {self.sidecar}: {e}")
+
+
+def open_transcript(provider, name, mode):
+    """Record the run where $MUX_HELPER_TRANSCRIPTS says; a failure here never fails the peer."""
+    directory = os.environ.get(TRANSCRIPTS)
+    if not directory or "transcript_args" not in provider:
+        return None
+    try:
+        return Transcript(directory, name, provider, mode)
+    except OSError as e:
+        log(f"no transcript in {directory}: {e}")
+        return None
+
+
+def attempt(provider, name, mode, cwd, prompt, out, timeout, base_ref):
     values = {
         "prompt": prompt,
         "base_ref": base_ref,
@@ -111,24 +175,34 @@ def attempt(provider, mode, cwd, prompt, out, timeout, base_ref):
         "model": provider.get("model", ""),
         "effort": provider.get("effort", ""),
     }
+    transcript = open_transcript(provider, name, mode)
+    model = None
     try:
-        run = subprocess.run(
-            argv(provider, mode, values),
-            cwd=cwd,
-            stdin=subprocess.DEVNULL,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-    except subprocess.TimeoutExpired:
-        raise Unavailable(f"timed out after {int(timeout)}s") from None
-    if run.returncode:
-        raise Unavailable(f"exit {run.returncode}: {failure(run)}")
+        try:
+            run = subprocess.run(
+                argv(provider, mode, values, transcript),
+                cwd=cwd,
+                stdin=subprocess.DEVNULL,
+                stdout=transcript.file if transcript else subprocess.PIPE,
+                stderr=subprocess.PIPE,
+                text=True,
+                timeout=timeout,
+            )
+        except subprocess.TimeoutExpired:
+            raise Unavailable(f"timed out after {int(timeout)}s") from None
+        if run.returncode:
+            stream = transcript.stream if transcript else None
+            raise Unavailable(f"exit {run.returncode}: {failure(run, stream)}")
 
-    if not out.is_file() or not out.read_text().strip():
-        raise Unavailable("finished without a final message")
-    match = re.search(provider["model_pattern"], run.stderr)
-    return match[1] if match else provider.get("model") or "default"
+        if not out.is_file() or not out.read_text().strip():
+            raise Unavailable("finished without a final message")
+        # `--json` drops the stderr header that names the model.
+        match = re.search(provider["model_pattern"], run.stderr)
+        model = match[1] if match else provider.get("model")
+        return model or "default"
+    finally:
+        if transcript:
+            transcript.end(model)
 
 
 def cmd_list(_args):
@@ -180,7 +254,7 @@ def cmd_run(args):
             if args.mode == "review" and "review" not in provider:
                 raise Unavailable("no review command")
             check(provider)
-            model = attempt(provider, args.mode, cwd, prompt, out, remaining, args.base)
+            model = attempt(provider, name, args.mode, cwd, prompt, out, remaining, args.base)
         except Unavailable as why:
             log(f"skip {name}: {why}")
             if before is not None and git_state(cwd) != before:
