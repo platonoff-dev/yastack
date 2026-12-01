@@ -26,6 +26,7 @@ Remaining triggers:
   - Gates the operator named and the Always-pause list in Autonomy still need the operator.
 - Any prose surface, your reply to the user included → the `unslop-prose` skill. Write the reply per **Writing the reply**.
 - Docs, RFCs, readmes, PR descriptions, or commit messages → the `technical-writing` skill.
+- Three or more problems raised in one area (code, CI, ops, docs, process), or about to file issues from a discussion of several problems → load the `zoom-out` skill with `Skill` before you fix or file them one by one.
 - Before commit → the `unslop-code` skill.
 - Before review → the `unslop-comments` skill.
 - Before any push of a branch → read the [Opening a PR](playbooks/opening-a-pr.md) playbook with `Read` and run its **Review before push** loop.
@@ -111,6 +112,7 @@ For an explicit request to run one of these skills, load it with `Skill`.
 - `in-your-own-words`. Restate the user's goals and the problem they want to solve.
 - `tdd`. Make a focused regression fail before a bug fix and pass after it.
 - `sharpen`. Make a task deeper, not bigger, then rewrite the prompt.
+- `zoom-out`. Name the problem class behind a pile of symptoms, compare with standard practice, and propose a target.
 - `correct`. Prevent recurring agent mistakes through architecture, types, checks, and tests.
 - `arena`. Spawn parallel candidates, pick a base, and graft the strongest parts into one artifact.
 - `architect`. Sketch types, signatures, and module structure before implementation.
