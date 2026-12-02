@@ -7,7 +7,7 @@ Guidance for Claude Code working in this repository.
 yastack is a personal stack of agent skills for Claude Code, and only Claude Code. It ships as a Claude Code plugin named `yastack`, and the repo is its own single-plugin marketplace. pstack is tuned to Cursor and names Cursor tools. yastack is tuned to Claude Code the same way: skills name Claude Code tools, parameters, and features directly, such as `Agent`, `AskUserQuestion`, `isolation: "worktree"`, and `disable-model-invocation`. Do not add a portability layer or instructions for another harness. It borrows three ideas from poteto's pstack and nothing else by default:
 
 1. **One entry point.** The user types `/yastack <task>` and the stack decides which playbook and skills apply. The user never has to remember which skill fits which task.
-2. **Explicit routing.** A route names the skill a step needs, and the agent loads it with the `Skill` tool at that step. Only the entry point sets `disable-model-invocation: true`, so `/yastack` stays a user command. Every other skill stays model-invocable, because the `Skill` tool refuses a skill with that flag and tells the agent not to replicate it by other means.
+2. **Explicit routing.** A route names the skill a step needs, and the agent loads it with the `Skill` tool at that step. Only the entry point and the user-only skills in `USER_ONLY` in `scripts/check.py` set `disable-model-invocation: true`, so they stay user commands. A user-only skill is a periodic review the user starts, such as `/ambition-audit`, which reads all of the user's transcripts. No route names it. Every other skill stays model-invocable, because the `Skill` tool refuses a skill with that flag and tells the agent not to replicate it by other means.
 3. **Principles.** Short rules that cut across playbooks, such as "explain the number before you trust it". They are plain Markdown files under one skill, `principles`, whose `SKILL.md` indexes each one with the condition it applies under. The model can load the index for any task, not only under `/yastack`. The entry point loads it at the start of every task. The agent reads a principle file when its condition holds or the user names it, and names it in the final reply.
 
 The stack grows by iteration on real use. A skill or playbook earns its place by fixing something that went wrong in an actual session. Skills may be adopted from pstack or elsewhere, but each one is judged first. For pstack, the user runs `/adopt-skill`. It sets `disable-model-invocation: true`, so do not read its file in its place. Keep the source text as close to the original as possible. Reject unmet required dependencies rather than deleting the steps that need them.
@@ -42,10 +42,10 @@ scripts/
 
 `python3 scripts/check.py` enforces these. Keep it passing.
 
-- Every `skills/<name>/SKILL.md` has frontmatter `name: <name>` (matching the directory) and a `description`. `yastack` sets `disable-model-invocation: true`. No other skill sets it.
+- Every `skills/<name>/SKILL.md` has frontmatter `name: <name>` (matching the directory) and a `description`. `yastack` and the skills in `USER_ONLY` in `scripts/check.py` set `disable-model-invocation: true`. No other skill sets it.
 - Every file in `skills/yastack/playbooks/` is listed under **Playbooks** in `skills/yastack/SKILL.md` as `` - **Title** (`<name>`). <when> ``. Nothing listed is missing on disk.
 - Every `skills/principles/<name>.md` is listed in `skills/principles/SKILL.md` as `` - [Title](<name>.md). <when> ``. Nothing listed is missing on disk.
-- Every other skill is reachable: the entry point, a playbook, or a skill one of those names refers to it as `` `<name>` ``.
+- Every other skill, except the user-only ones, is reachable: the entry point, a playbook, or a skill one of those names refers to it as `` `<name>` ``.
 - Every relative link in a skill or playbook resolves to a file inside the same skill's directory. Refer to a skill as the `` `<name>` `` skill and to a principle as the `` `<name>` `` principle. No skill outside `yastack` refers to a playbook.
 - Every `` `<name>` `` principle names a file in `skills/principles/`. A skill that names one also names the `principles` skill.
 - No skill mentions Codex or ships `agents/openai.yaml`. yastack targets Claude Code only. The one exception is `peer`, which runs the Codex CLI as a model from another vendor, not as a harness.
@@ -56,7 +56,7 @@ When you notice a new rule that keeps being broken, add it to `check.py` rather 
 
 **Load skills with the `Skill` tool, never as files.** When a skill, playbook, or principle sends the agent to another skill, write "the `` `<name>` `` skill". At a step that runs it, also write "load it with `Skill`". Without those words, a skill run outside `/yastack` reads the other skill's file with `cat` (seen in a headless `/architect` run). Never link to its `SKILL.md`, give its path, or tell the agent or a subagent to read it. A file read skips the harness's skill loading, and a skill locked with `disable-model-invocation: true` makes the `Skill` tool refuse and tell the agent not to replicate it by other means. `scripts/check.py` rejects cross-skill `SKILL.md` links and paths.
 
-`disable-model-invocation: true` keeps the skill's description out of the model's context and blocks the `Skill` tool from calling it. The user can still run `/<name>`. Only `yastack` sets it among the plugin's skills. The internal `adopt-skill` skill also sets it.
+`disable-model-invocation: true` keeps the skill's description out of the model's context and blocks the `Skill` tool from calling it. The user can still run `/<name>`. Among the plugin's skills, only `yastack` and the user-only skills (`ambition-audit`) set it. The internal `adopt-skill` skill also sets it.
 
 Four things name a skill, and the agent loads it only then: a non-negotiable in the entry point ("before commit → `unslop-code`"), a principle whose condition holds, a playbook step, or an explicit user request. Every load stays visible in the transcript.
 
