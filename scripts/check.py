@@ -8,6 +8,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
 ENTRY = "yastack"
+# Skills only the user runs as /<name>. They set disable-model-invocation; no route names them.
+USER_ONLY = {ENTRY, "ambition-audit"}
 PRINCIPLES = "principles"
 PEER = "peer"
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
@@ -65,8 +67,8 @@ for skill in skill_dirs:
         errors.append(f"{rel(md)}: name is {fm.get('name')!r}, expected {skill.name!r}")
     if not fm.get("description"):
         errors.append(f"{rel(md)}: empty description")
-    # Only the entry point is user-only. Every other skill must stay loadable with the Skill tool.
-    user_only = skill.name == ENTRY
+    # Only USER_ONLY skills are user-only. Every other skill must stay loadable with the Skill tool.
+    user_only = skill.name in USER_ONLY
     if (fm.get("disable-model-invocation") == "true") != user_only:
         want = "'disable-model-invocation: true'" if user_only else "no 'disable-model-invocation'"
         errors.append(f"{rel(md)}: needs {want}")
@@ -142,7 +144,7 @@ for path in sorted(SKILLS.rglob("*.md")):
 entry_md = SKILLS / ENTRY / "SKILL.md"
 if entry_md.is_file():
     text = entry_md.read_text()
-    names = {p.name for p in skill_dirs} - {ENTRY}
+    names = {p.name for p in skill_dirs} - USER_ONLY
     playbook_dir = SKILLS / ENTRY / "playbooks"
     playbooks = {p.stem for p in playbook_dir.glob("*.md")} if playbook_dir.is_dir() else set()
 
