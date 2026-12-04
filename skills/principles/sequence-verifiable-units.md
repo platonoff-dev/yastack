@@ -1,4 +1,4 @@
-# Sequence work into verifiable units
+# Sequence Work into Verifiable Units
 
 Order work as a sequence of small units, each ending in a state you can check, and don't advance until the current one is green.
 

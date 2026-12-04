@@ -11,9 +11,9 @@ A feature map rots the moment the app changes. This skill is the upkeep loop for
 
 Pick one, and say which:
 
-- **clean** — every feature got source and live coverage; nothing worth shipping. No branch, no PR.
-- **changed** — one PR ships proven doc, harness, or map corrections.
-- **blocked** — coverage could not finish or a proven fix could not ship safely. Say exactly what blocked it.
+- **clean.** Every feature got source and live coverage; nothing worth shipping. No branch, no PR.
+- **changed.** One PR ships proven doc, harness, or map corrections.
+- **blocked.** Coverage could not finish or a proven fix could not ship safely. Say exactly what blocked it.
 
 ## Edit scope
 
@@ -27,7 +27,7 @@ Only edit the verification skill's own directory (its SKILL.md, features/, and a
 
 2. **Source wave.** One read-only subagent per feature file, launched concurrently. Each explains "how does this user-facing feature work?" from source, flags likely doc drift with citations, and returns one concise live-verification recipe. Children never drive the app and never edit files. Return shape: feature summary / source entry points / likely drift or none / one recipe.
 
-3. **Reconcile.** Every feature file has a returned summary. Merge overlapping recipes into as few app states as practical. Spot-check cited drift; don't re-prove clean claims. Sweep recent churn for user-facing surfaces missing from the map — require a concrete source path before calling one missing.
+3. **Reconcile.** Every feature file has a returned summary. Merge overlapping recipes into as few app states as practical. Spot-check cited drift; don't re-prove clean claims. Sweep recent churn for user-facing surfaces missing from the map. Require a concrete source path before calling one missing.
 
 4. **Live pass.** Required even when source looks clean. The coordinator owns all driving.
    - Follow the verification skill's own launch model: one long-lived instance driven serially for servers and UIs, or a fresh isolated session per drive for short-lived CLIs. The skill's Launch section decides, not this one.

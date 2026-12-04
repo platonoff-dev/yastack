@@ -1,6 +1,6 @@
 ---
 name: principles
-description: "Index of short engineering rules (principles), each with the condition it applies under: bias to deletion, fix root causes, attack the premise, test behavior not implementation, explain the number, prove it works, and more. Load it whenever the user names a principle, and whenever non-trivial work involves debugging or a second failed fix, refactoring or sizing a diff, designing types, state, or APIs, making a script or operation safe to retry or rerun, a migration, writing tests, measuring performance or eval results, checking work before calling it done, or delegating to subagents. Skip it for one-line edits and plain questions."
+description: "Index of short engineering rules (principles), each with the condition it applies under. Load it when the user names a principle, or when non-trivial work involves debugging, a second failed fix, refactoring, designing types, state, or APIs, retry-safe operations, a migration, writing tests, measuring perf or eval results, checking work before calling it done, or delegating to subagents. Skip it for one-line edits and plain questions."
 ---
 
 # Principles

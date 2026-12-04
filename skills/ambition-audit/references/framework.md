@@ -72,7 +72,7 @@ Look for these in delegation prompts; each one is a lever:
 - **Steering follow-ups** (negative when frequent): short corrections such as "no,
   do X", "also Y", "you forgot Z". They mean the goal or the check was missing
   from the first prompt.
-- **Estimate language**: "quick", "just", "small", "for now", "simple" — and
+- **Estimate language**: "quick", "just", "small", "for now", "simple", and
   "in N weeks" plans that were never divided.
 
 ## 4. The three walls: verify, decide, kill
