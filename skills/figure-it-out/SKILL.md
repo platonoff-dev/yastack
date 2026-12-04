@@ -9,7 +9,7 @@ When the task matches no playbook, design one. The deliverable before any code i
 
 ## Start
 
-List the phases before you start. The first item is to load the `principles` skill with `Skill`, then read in full every principle this skill names. Then come the phases below. If `TaskCreate` is available, loading it with `ToolSearch` if it is deferred, create one task per item.
+List the phases before you start. The first item is to load the `principles` skill, then read in full every principle this skill names. Then come the phases below. If your harness provides a task or checklist tool, mirror one item per step there.
 
 ## Phase A: Frame
 
@@ -26,7 +26,7 @@ Present the framing and tradeoffs before committing to a long run. Reversible wo
 Decompose into atomic, independently-landable units. Sequence riskiest-unknown-first. Scaffold and verification come before features (the `foundational-thinking` principle).
 
 - Build the verification harness before the work, with the baseline captured from the pre-change state, so the check reads as "old value vs new value".
-- For one-way-door design decisions, load the `architect` skill with `Skill` and run it (it runs `arena`). Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (the `laziness-protocol` principle).
+- For one-way-door design decisions, load the `architect` skill and run it (it runs `arena`). Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (the `laziness-protocol` principle).
 - Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the `separate-before-serializing-shared-state` principle). Don't over-fan. Use subagents. Choose each subagent's reasoning level for the job. Always use standard speed, never fast. Run subagents locally, never in a cloud environment.
 - Write the designed phase list down. That list is what the human reviews.
 
@@ -44,7 +44,7 @@ Keep going until the Phase A predicate holds. A message with no tool call ends t
 
 ## Phase D: Keep the audit trail
 
-Log the run via the `show-me-your-work` skill. Load it with `Skill`. figure-it-out's work is usually ambitious enough to commit the trail so the reviewer can read it in the PR.
+Log the run via the `show-me-your-work` skill (load it first). figure-it-out's work is usually ambitious enough to commit the trail so the reviewer can read it in the PR.
 
 ## Phase E: Verify and hand back
 

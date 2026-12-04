@@ -1,0 +1,7 @@
+{
+  "name": "yastack",
+  "description": "A personal stack of agent skills for Claude Code, Antigravity CLI, and Codex. Invoke yastack with a task and it routes to a playbook and the skills that playbook names.",
+  "author": { "name": "Anatolii Platonov" },
+  "homepage": "https://github.com/platonoff-dev/yastack",
+  "repository": "https://github.com/platonoff-dev/yastack"
+}

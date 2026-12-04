@@ -13,7 +13,7 @@ Other skills and playbooks name a principle as the `<name>` principle. Its file 
 - The user names a principle, or a skill or playbook step you are on names the `<name>` principle → read its file, even if its condition looks unmet.
 - A condition can start to hold mid-task, such as a second failed fix or a number you are about to measure. Read the principle then.
 - In your reply, name each principle that shaped a decision and the choice it changed. Cite only principles whose file you read this session.
-- A principle is a file, not a skill. A brief that needs a principle names it as the `<name>` principle and tells the subagent to load the `principles` skill with `Skill` and read it.
+- A principle is a file, not a skill. A brief that needs a principle names it as the `<name>` principle and tells the subagent to load the `principles` skill and read it.
 
 ## Core
 

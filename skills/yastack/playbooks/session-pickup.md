@@ -3,8 +3,8 @@
 **You own the resume point. Read the prior trail, don't redo it.**
 
 1. Locate the prior trail. It is one of these:
-   - A local transcript in the active workspace's transcript directory. The `transcript` skill, loaded with `Skill`, resolves this run's transcript, and the prior run's sits in the same directory if it ran in this checkout. A run in another worktree of this repo sits in that worktree's directory, named from its path in `git worktree list`. Do not glob across `~/.claude/projects/*/`, that crosses workspace boundaries and reads private chats from unrelated projects.
-   - A Claude Code cloud session URL.
+   - A local transcript in the active workspace's transcript directory. The `transcript` skill (load it first) resolves this run's transcript, and prior runs for the same workspace sit alongside it (or under the matching worktree path from `git worktree list`). Do not glob across other projects' transcript directories, which crosses workspace boundaries and reads private chats from unrelated projects.
+   - A cloud session URL.
    - A pushed branch.
    - A resume note that a pause left (its path is in the pause reply).
 

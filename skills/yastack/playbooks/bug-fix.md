@@ -11,10 +11,10 @@ Be scientific. Every shipped line traces to runtime evidence. Belt-and-suspender
    - When program state is unclear, add instrumentation or logging and read it as the code runs. Don't guess.
    - Drive a long or stubborn hunt with the `auto-goal` skill, with the condition that runtime evidence confirms one surviving mechanism and rules out the other candidate hypotheses.
    - Confirm the surviving *mechanism* with runtime evidence before the step-3 `architect` fan-out.
-3. Plan the fix. First load the `stretch` skill with `Skill` and find the bug class: every other place the same mistake happens, and what would stop it being written again. The reported instance's fix lands first, in its own commit. Each other instance needs its own failing repro, like the first. If the fix crosses a function boundary, run the `architect` skill first. Delegate implementation to a subagent with `Agent`, with a specific scope. Pass the absolute path of this playbook and tell the subagent to read it first. Tell it to return its worktree, branch, commits, and the repro output from before and after the fix.
+3. Plan the fix. First load the `stretch` skill and find the bug class: every other place the same mistake happens, and what would stop it being written again. The reported instance's fix lands first, in its own commit. Each other instance needs its own failing repro, like the first. If the fix crosses a function boundary, run the `architect` skill first. Delegate implementation to a subagent with a specific scope. Pass the absolute path of this playbook and tell the subagent to open and read it first. Tell it to return its worktree, branch, commits, and the repro output from before and after the fix.
 4. Verify on the same surface. The original repro now passes. "Inconclusive" or wrong-surface is not a pass. Flag it. Unit tests show branch behavior, not bug absence.
 5. Stage the commits so the failing repro lands before the fix in git history. See the `tdd` skill for the failing-test-first cadence when the bug has a cheap local test path. Skip the `tdd` skill when the test would be expensive, integration-heavy, or unclear.
    This is the canonical `sequence-verifiable-units` principle, the failing test first and the fix on top.
-6. Read the [Opening a PR](opening-a-pr.md) playbook with `Read` and run it.
+6. Open and read the [Opening a PR](opening-a-pr.md) playbook and run it.
 
 **Reply:** what was broken, root cause, fix, how you verified, and the `stretch` skill's report lines. Paste failing-then-passing repro output verbatim.

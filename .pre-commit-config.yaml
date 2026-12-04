@@ -46,9 +46,15 @@ repos:
         language: system
         pass_filenames: false
         always_run: true
-      - id: plugin-validate
-        name: plugin and marketplace manifests (claude plugin validate)
+      - id: claude-plugin-validate
+        name: Claude Code plugin manifests (claude plugin validate)
         entry: claude plugin validate .
+        language: system
+        pass_filenames: false
+        always_run: true
+      - id: agy-plugin-validate
+        name: Antigravity plugin manifest (agy plugin validate)
+        entry: agy plugin validate .
         language: system
         pass_filenames: false
         always_run: true

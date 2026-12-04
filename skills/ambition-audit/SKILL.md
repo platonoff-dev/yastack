@@ -22,7 +22,7 @@ Be a candid coach. Say "these tasks are small" when they are, and quote the user
 
 ## 1. Load the last audit
 
-Read `~/.claude/ambition-audit/history.md` if it exists. Note:
+Read `~/.config/yastack/ambition-audit/history.md` if it exists (fall back to legacy `~/.claude/ambition-audit/history.md` if the new path does not exist yet). Note:
 
 - The last entry's metrics, verdict and **challenge**. The report says whether the user attempted the challenge. Look for evidence in this window.
 - The `## Settings` block: queue labels, extra author emails and agent patterns that earlier runs found. Pass them to the scripts below.
@@ -60,7 +60,7 @@ Orchestrators often work from GitLab or GitHub issues, so this is usually the ma
 
 If no issue counts as queued but an orchestrator clearly runs, find the label it picks up (`glab issue list --label`, `gh issue list --label`). Rerun with `--queue-label` and add the label to Settings. Open the most telling items with `glab issue view` or `gh pr view` when you need to quote them.
 
-**Jira.** Do this only if an Atlassian connector is available. Load its tools with `ToolSearch` if they are deferred.
+**Jira.** Do this only if an Atlassian connector is available in your harness.
 
 - Call `getAccessibleAtlassianResources` once for the cloudId.
 - Call `searchJiraIssuesUsingJql` with `(assignee = currentUser() OR reporter = currentUser()) AND updated >= -14d ORDER BY updated DESC`. Pass `fields: ["summary","status","labels","created","updated","resolution"]`, because the default fields overflow the tool output.
@@ -146,7 +146,7 @@ Use this shape. Keep it readable in two minutes.
 
 ## 7. Append history
 
-Append one entry to `~/.claude/ambition-audit/history.md`. Create the directory and the file if they are missing. Keep the field names the same from run to run, because the next audit compares them.
+Append one entry to `~/.config/yastack/ambition-audit/history.md`. Create the directory and the file if they are missing (carrying over any legacy `~/.claude/ambition-audit/history.md` content first if present). Keep the field names the same from run to run, because the next audit compares them.
 
 ```markdown
 ## Settings

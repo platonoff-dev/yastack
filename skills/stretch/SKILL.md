@@ -9,7 +9,7 @@ The number in the task is a guess about what is possible. "Make it 2x faster" us
 
 Stretch the outcome, not the diff. Every kept change still needs its own evidence, and the smallest change that reaches each new level wins.
 
-Load the `principles` skill with `Skill` before step 1. Step 1 names the `explain-the-number` and `attack-the-premise` principles.
+Load the `principles` skill before step 1. Step 1 names the `explain-the-number` and `attack-the-premise` principles.
 
 ## 1. Find the ceiling before you design
 

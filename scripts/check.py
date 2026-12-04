@@ -1,26 +1,30 @@
 #!/usr/bin/env python3
-"""Validate yastack invariants. See CLAUDE.md#invariants."""
+"""Validate yastack invariants. See AGENTS.md#invariants."""
 
+import json
 import re
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
+INTERNAL_SKILLS = [ROOT / ".agents" / "skills", ROOT / ".claude" / "skills"]
 ENTRY = "yastack"
-# Skills only the user runs as /<name>. They set disable-model-invocation; no route names them.
+# Skills only the user runs explicitly. They disable model/implicit invocation; no route names them.
 USER_ONLY = {ENTRY, "ambition-audit"}
 PRINCIPLES = "principles"
-PEER = "peer"
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 ITEM = re.compile(r"^- \*\*[^*]+\*\* \(`([a-z0-9-]+)`\)\.", re.M)
 PRINCIPLE_ITEM = re.compile(r"^- \[[^\]]+\]\(([a-z0-9-]+)\.md\)\.", re.M)
-OTHER_HARNESS = re.compile(r"spawn_agent|allow_implicit_invocation", re.I)
-CODEX = re.compile(r"\bcodex\b", re.I)
 SKILL_NAME = re.compile(r"`([a-z0-9-]+)`")
 UP_PATH = re.compile(r"(?<![\w./])(?:\.\./)+[^\s)`'\"]+")
 PRINCIPLE_REF = re.compile(r"((?:`[a-z0-9-]+`(?:,? and |,? or |, ))*`[a-z0-9-]+`) principles?\b")
 TODOLIST = re.compile(r"\btodo[ -]?lists?\b", re.I)
+IMPLICIT_FALSE = re.compile(
+    r"^policy\s*:\s*\n(?:[ \t]+[^\n]*\n)*?[ \t]+allow_implicit_invocation\s*:\s*false\s*$",
+    re.M,
+)
+READ_PLAYBOOK = re.compile(r"\bopen and read\b", re.I)
 
 errors = []
 
@@ -52,6 +56,46 @@ def rel(path):
     return path.relative_to(ROOT)
 
 
+def check_manifests():
+    manifests = [
+        ROOT / ".claude-plugin" / "plugin.json",
+        ROOT / ".antigravity-plugin" / "plugin.json",
+        ROOT / ".codex-plugin" / "plugin.json",
+    ]
+    for path in manifests:
+        if not path.is_file():
+            errors.append(f"{rel(path)}: missing plugin manifest")
+            continue
+        try:
+            data = json.loads(path.read_text())
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel(path)}: invalid JSON ({exc})")
+            continue
+        if data.get("name") != ENTRY:
+            errors.append(f"{rel(path)}: name is {data.get('name')!r}, expected {ENTRY!r}")
+        if path.parent.name == ".codex-plugin" and data.get("skills") != "./skills/":
+            errors.append(f"{rel(path)}: skills must be './skills/'")
+
+    marketplaces = [
+        ROOT / ".claude-plugin" / "marketplace.json",
+        ROOT / ".agents" / "plugins" / "marketplace.json",
+    ]
+    for path in marketplaces:
+        if not path.is_file():
+            errors.append(f"{rel(path)}: missing marketplace manifest")
+            continue
+        try:
+            data = json.loads(path.read_text())
+        except json.JSONDecodeError as exc:
+            errors.append(f"{rel(path)}: invalid JSON ({exc})")
+            continue
+        names = [p.get("name") for p in data.get("plugins") or [] if isinstance(p, dict)]
+        if ENTRY not in names:
+            errors.append(f"{rel(path)}: does not list plugin {ENTRY!r}")
+
+
+check_manifests()
+
 skill_dirs = sorted(p for p in SKILLS.iterdir() if p.is_dir())
 
 for skill in skill_dirs:
@@ -67,16 +111,31 @@ for skill in skill_dirs:
         errors.append(f"{rel(md)}: name is {fm.get('name')!r}, expected {skill.name!r}")
     if not fm.get("description"):
         errors.append(f"{rel(md)}: empty description")
-    # Only USER_ONLY skills are user-only. Every other skill must stay loadable with the Skill tool.
+    # Only USER_ONLY skills disable model/implicit invocation. Both Claude/Gemini frontmatter
+    # and Codex agents/openai.yaml must agree.
     user_only = skill.name in USER_ONLY
     if (fm.get("disable-model-invocation") == "true") != user_only:
         want = "'disable-model-invocation: true'" if user_only else "no 'disable-model-invocation'"
         errors.append(f"{rel(md)}: needs {want}")
+    openai_yaml = skill / "agents" / "openai.yaml"
+    has_openai_guard = openai_yaml.is_file() and bool(
+        IMPLICIT_FALSE.search(openai_yaml.read_text())
+    )
+    if has_openai_guard != user_only:
+        if user_only:
+            errors.append(
+                f"{rel(openai_yaml)}: needs 'allow_implicit_invocation: false' for Codex parity"
+            )
+        else:
+            errors.append(
+                f"{rel(openai_yaml)}: non-user-only skill must not disable implicit invocation"
+            )
 
 # A path resolves only against the loaded skill's base directory, so links and paths stay inside
-# one skill. Reach a skill with Skill, a principle through the principles skill, a playbook only
-# from yastack.
-for doc in sorted([*SKILLS.rglob("*.md"), *(ROOT / ".claude" / "skills").rglob("*.md")]):
+# one skill. Reach a skill through the harness's skill loader, a principle through the principles
+# skill, and a playbook only from yastack.
+internal_docs = [doc for root in INTERNAL_SKILLS if root.is_dir() for doc in root.rglob("*.md")]
+for doc in sorted([*SKILLS.rglob("*.md"), *internal_docs]):
     text = doc.read_text()
     home = next(p for p in doc.parents if (p / "SKILL.md").is_file()).resolve()
     targets = [t for t in LINK.findall(text) if "://" not in t and not t.startswith("mailto:")]
@@ -94,27 +153,13 @@ for doc in sorted([*SKILLS.rglob("*.md"), *(ROOT / ".claude" / "skills").rglob("
     if doc.is_relative_to(SKILLS) and home.name != ENTRY and "playbooks/" in text:
         errors.append(f"{rel(doc)}: refers to a playbook; only {ENTRY} can locate one")
 
-# A bare link to a playbook gets skimmed, not opened. Its line tells the agent to `Read` it.
+# A bare link to a playbook gets skimmed, not opened. Its line tells the agent to open and read it.
 for doc in sorted((SKILLS / ENTRY).rglob("*.md")):
     for n, line in enumerate(doc.read_text().splitlines(), 1):
         for target in LINK.findall(line):
             dest = (doc.parent / target).resolve()
-            if "playbooks" in dest.parts and "`Read`" not in line:
-                errors.append(f"{rel(doc)}:{n}: link to playbook {target} without `Read`")
-
-# yastack is tuned to Claude Code only. Keep other harnesses out of every skill. `peer` alone names
-# the Codex CLI, because it runs Codex as a model, not as a harness.
-for path in sorted([*SKILLS.rglob("*"), *(ROOT / ".claude" / "skills").rglob("*")]):
-    if not path.is_file():
-        continue
-    if path.name == "openai.yaml":
-        errors.append(f"{rel(path)}: Codex metadata; yastack targets Claude Code only")
-        continue
-    text = path.read_text(errors="ignore")
-    if OTHER_HARNESS.search(text) or (
-        CODEX.search(text) and not path.is_relative_to(SKILLS / PEER)
-    ):
-        errors.append(f"{rel(path)}: mentions Codex; yastack targets Claude Code only")
+            if "playbooks" in dest.parts and not READ_PLAYBOOK.search(line):
+                errors.append(f"{rel(doc)}:{n}: link to playbook {target} without 'open and read'")
 
 # Outside the index, a principle is "the `<name>` principle". Its skill loads the principles skill,
 # because a name alone gets cited, not read.
@@ -135,7 +180,7 @@ for skill in skill_dirs:
     if named and f"`{PRINCIPLES}` skill" not in text:
         errors.append(f"skills/{skill.name}: names a principle but never the `principles` skill")
 
-# "Open a todolist" names no Claude Code tool. Use the router's checklist and TaskCreate rule.
+# "Open a todolist" names no tool. Use the router's checklist rule.
 for path in sorted(SKILLS.rglob("*.md")):
     for n, line in enumerate(path.read_text().splitlines(), 1):
         if TODOLIST.search(line):
