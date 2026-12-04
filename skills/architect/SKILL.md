@@ -9,7 +9,7 @@ Sketch types, function signatures, class shapes, and module boundaries with `not
 
 ## Start
 
-List the phases before you start. If `TaskCreate` is available, loading it with `ToolSearch` if it is deferred, create one task per phase.
+List the phases before you start. If your harness provides a task or checklist tool, mirror one item per phase there.
 
 1. Ground
 2. Sketch
@@ -17,17 +17,17 @@ List the phases before you start. If `TaskCreate` is available, loading it with 
 4. Implement
 5. Scrap
 
-Before Phase A, load the `principles` skill with `Skill`, then read in full every principle this skill names.
+Before Phase A, load the `principles` skill, then read in full every principle this skill names.
 
 ## Phase A: Ground the problem
 
-Build a real mental model of every system the new code touches. Trace the relevant subsystems. Naming a file isn't grounding. Write an architectural explanation of each. If the design redefines ownership or layering, also load the `why` skill with `Skill` and run it on the existing shape so the rationale becomes a constraint, not a guess.
+Build a real mental model of every system the new code touches. Trace the relevant subsystems. Naming a file isn't grounding. Write an architectural explanation of each. If the design redefines ownership or layering, also load the `why` skill and run it on the existing shape so the rationale becomes a constraint, not a guess.
 
 Skip Phase A only when the work is genuinely greenfield with no surrounding system to integrate.
 
 ## Phase B: Sketch
 
-Load the `arena` skill with `Skill` and run it with the design-sketch task and the Phase A grounding artifacts. Pass [`references/runner-prompt.md`](references/runner-prompt.md) as each runner's prompt. Tell each runner to load the `architect` and `principles` skills with `Skill` first, in place of the `arena` skill that arena's Phase B names, then read each principle the brief names. Name the principles that apply to its job.
+Load the `arena` skill and run it with the design-sketch task and the Phase A grounding artifacts. Pass [`references/runner-prompt.md`](references/runner-prompt.md) as each runner's prompt. Tell each runner to load the `architect` and `principles` skills first, in place of the `arena` skill that arena's Phase B names, then read each principle the brief names. Name the principles that apply to its job.
 
 Use subagents. Arena's peer seat runs one runner on another vendor's model. It gets the runner prompt by absolute path and can't load skills, so paste the rules of the principles it names. The other runners may use the same model.
 
@@ -45,7 +45,7 @@ Default: proceed directly to implementation with the synthesized design. No huma
 
 Opt in to a checkpoint when the invoker explicitly asks: "/architect with checkpoint," "stop and show me before implementing," or similar. Then surface the synthesized design and pause for sign-off.
 
-The synthesis can ship as its own commit either way, as the "scaffold first" mode of the `foundational-thinking` principle. Planned and scoped breakage during fill-in is fine, per the `outcome-oriented-execution` principle. For adversarial pressure on the design before implementing, load the `interrogate` skill with `Skill` and run it on the synthesized sketch.
+The synthesis can ship as its own commit either way, as the "scaffold first" mode of the `foundational-thinking` principle. Planned and scoped breakage during fill-in is fine, per the `outcome-oriented-execution` principle. For adversarial pressure on the design before implementing, load the `interrogate` skill and run it on the synthesized sketch.
 
 If the human pushes back on the shape (in a checkpoint or after the fact), treat that as Phase A evidence. Re-ground and re-run Phase B before writing more code.
 

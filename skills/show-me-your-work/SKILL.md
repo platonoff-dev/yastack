@@ -7,7 +7,7 @@ description: "Keep a reviewable decision trail for long-running or unattended wo
 
 Keep one canonical log.
 
-Before you start, load the `principles` skill with `Skill`, then read in full every principle this skill names.
+Before you start, load the `principles` skill, then read in full every principle this skill names.
 
 ## The format
 
@@ -57,7 +57,7 @@ Commit it only when the work is ambitious enough that a reviewer needs the trail
 
 ## Audit the log against the transcript
 
-At the end of the run, before handing back, check the log told the truth. Read this run's transcript with the `transcript` skill. Load it with `Skill`. Read only this run's transcript. Don't glob across other projects. That reads unrelated private chats. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
+At the end of the run, before handing back, check the log told the truth. Read this run's transcript with the `transcript` skill (load it first). Read only this run's transcript. Don't glob across other projects. That reads unrelated private chats. Walk this run's rows against what actually happened. Each stretch of them begins at one of this run's `start` rows, or at the first row if this run created the log, and ends at the next `start` row of another run:
 
 - Check that every row maps to a real decision or action.
 - Check that each row's evidence resolves and shows what the row claims.
@@ -67,7 +67,7 @@ Correct the log, not the story. The audit never edits or removes a row, even an 
 
 ## Cross-model review of the trail
 
-Before handing back, get a reviewer from another model family. Self-review is not a substitute. The reviewer reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Load the `peer` skill with `Skill` and run the reviewer in read-only mode. Its brief names the trail and the transcript by absolute path, lists the flags below, and asks for each flag with the log row or transcript line it points to. When no peer can run, use an `Agent` subagent instead. Choose its model and reasoning level for the job. Always use standard speed, never fast. Run it locally, never in a cloud environment.
+Before handing back, get a reviewer from another model family. Self-review is not a substitute. The reviewer reads the audit trail and the run's transcript, then flags what the user should pay attention to. Not a redo of the work, a scan for what's suboptimal or risky. Load the `peer` skill and run the reviewer in read-only mode. Its brief names the trail and the transcript by absolute path, lists the flags below, and asks for each flag with the log row or transcript line it points to. When no peer can run, use a native subagent instead. Choose its model and reasoning level for the job. Always use standard speed, never fast. Run it locally, never in a cloud environment.
 
 - Decisions logged with weak or absent evidence.
 - Verification steps skipped or claimed without proof in the transcript.

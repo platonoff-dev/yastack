@@ -2,28 +2,31 @@
 # Local overrides live in ~/.config/yastack/peers.toml (see SKILL.md). Keep secrets out of here.
 #
 # Per provider:
-#   vendor         credited in `reviewed by`; vendor "anthropic" is always skipped
-#   bin            executable that must be on PATH
-#   detect         optional argv that exits 0 only when the CLI is logged in
-#   base           argv every `run` starts with; the CLI must write its final message to {out}
-#   read-only      argv added in read-only mode
-#   write          argv added in write mode
-#   model_args     argv added when a model is set; {model}
-#   effort_args    argv added when an effort is set; {effort}
-#   prompt_args    argv that carries the brief; {prompt}
+#   vendor           credited in `reviewed by`; the active host's own vendor is always skipped
+#   bin              executable that must be on PATH
+#   detect           optional argv that exits 0 only when the CLI is logged in
+#   output_mode      "file" (default; CLI writes to {out}) or "stdout-json" (JSON on stdout)
+#   base             argv every `run` starts with
+#   read-only        argv added in read-only mode
+#   write            argv added in write mode
+#   model_args       argv added when a model is set; {model}
+#   effort_args      argv added when an effort is set; {effort}
+#   prompt_args      argv that carries the brief; {prompt}
 #   transcript_args  optional argv, added before prompt_args when MUX_HELPER_TRANSCRIPTS is set,
-#                  that makes the CLI stream `codex exec --json` events to stdout
-#   review         optional argv for the CLI's own read-only review of the commits on top of {base_ref};
-#                  it must write its final message to {out}; model and effort args follow it;
-#                  a local override of `base` does not reach it, so override `review` too
-#   model_pattern  regex with one group that finds the model that ran in the CLI's stderr
+#                    that makes the CLI stream JSON events to stdout
+#   review           optional argv for the CLI's own read-only review of the commits on top of
+#                    {base_ref}; must write its final message to {out}; model and effort args
+#                    follow it; a local override of `base` does not reach it, so override
+#                    `review` too
+#   model_pattern    optional regex with one group that finds the model in the CLI's stderr
 
-order = ["codex"]
+order = ["codex", "claude", "agy"]
 
 [provider.codex]
 vendor = "openai"
 bin = "codex"
 detect = ["codex", "login", "status"]
+output_mode = "file"
 base = ["codex", "exec", "--ephemeral", "--skip-git-repo-check", "--color", "never", "-o", "{out}"]
 read-only = ["-s", "read-only"]
 write = ["-s", "workspace-write"]
@@ -33,3 +36,26 @@ prompt_args = ["{prompt}"]
 transcript_args = ["--json"]
 review = ["codex", "exec", "--ephemeral", "--color", "never", "-s", "read-only", "-o", "{out}", "review", "--base", "{base_ref}"]
 model_pattern = '(?m)^model: (\S+)'
+
+[provider.claude]
+vendor = "anthropic"
+bin = "claude"
+detect = ["claude", "auth", "status"]
+output_mode = "stdout-json"
+base = ["claude", "-p", "--no-session-persistence", "--disable-slash-commands", "--output-format", "json"]
+read-only = ["--permission-mode", "plan", "--disallowed-tools=Edit,Write,NotebookEdit"]
+write = ["--permission-mode", "auto"]
+model_args = ["--model", "{model}"]
+effort_args = ["--effort", "{effort}"]
+prompt_args = ["--", "{prompt}"]
+
+[provider.agy]
+vendor = "google"
+bin = "agy"
+output_mode = "stdout-json"
+base = ["agy", "--output-format", "json"]
+read-only = ["--mode", "plan", "--sandbox"]
+write = ["--mode", "accept-edits"]
+model_args = ["--model", "{model}"]
+effort_args = ["--effort", "{effort}"]
+prompt_args = ["-p", "{prompt}"]

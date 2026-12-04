@@ -39,10 +39,13 @@ FIXUP = re.compile(
 REVERT = re.compile(r'^Revert "|^revert[:( ]|\brevert(s|ed)? (commit|change|MR|PR|!\d+)', re.I)
 FIX = re.compile(r"(fix|hotfix)\b|fix(es|ed)?\s", re.I)
 TRAILER = re.compile(
-    r"Co-Authored-By:.*(Claude|noreply@anthropic\.com|openai|\[bot\])|Generated with \[Claude",
+    r"Co-Authored-By:.*(Claude|noreply@anthropic\.com|openai|codex|gemini|antigravity|\[bot\])"
+    r"|Generated with \[Claude",
     re.I,
 )
-AGENT_ID = r"t3code|\bbot\b|_bot_|\[bot\]|bot@|noreply@anthropic|claude|openai"
+AGENT_ID = (
+    r"t3code|\bbot\b|_bot_|\[bot\]|bot@|noreply@anthropic|claude|openai|codex|gemini|antigravity"
+)
 
 
 def git(repo, *args):

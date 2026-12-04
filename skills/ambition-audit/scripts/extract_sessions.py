@@ -1,18 +1,21 @@
 #!/usr/bin/env python3
-"""Extract the prompts a person typed to agents from local Claude Code transcripts.
+"""Extract the prompts a person typed to agents from local session transcripts.
 
-Reads ~/.claude/projects/*/*.jsonl modified within the window. Keeps top-level
-sessions only (no subagents, no eval scratch runs) and only messages a person
-typed (no tool results, task notifications, relays from other sessions, host
-notices, or scheduled ticks).
+Reads local transcripts modified within the window across Claude Code
+(~/.claude/projects/*/*.jsonl), Codex (~/.codex/sessions/**/*.jsonl), and Antigravity
+(~/.gemini/antigravity-cli/brain/*/.system_generated/logs/transcript.jsonl and T3 Code
+Antigravity data dirs). Keeps top-level sessions only (no subagents, no eval scratch runs)
+and only messages a person typed (no tool results, task notifications, relays, or host notices).
 
 Writes the full result as JSON (--out) and prints a compact digest to stdout.
 
-Usage: extract_sessions.py [--days 14] [--project NAME] [--out PATH] [--projects-dir DIR]
+Usage: extract_sessions.py [--days 14] [--project NAME] [--out PATH]
+                           [--projects-dir DIR] [--harness all|claude|codex|antigravity]
 """
 
 import argparse
 import json
+import os
 import re
 import statistics
 import sys
@@ -41,23 +44,31 @@ AUTOMATED_PREFIXES = (
     "<cross-session-message",
     "<agent-message",
     "Reply with the single word",
+    "# AGENTS.md instructions",
+    "<environment_context>",
+    "<permissions instructions>",
+    "The following is the Codex agent history",
 )
 # Notices a host posts into a thread on the person's behalf.
 AUTOMATED_RE = re.compile(
     r"^Update on (pull|merge) request|which T3 Code is watching for you|^\[T3 Code", re.M
 )
 STRIP_BLOCKS = re.compile(
-    r"<(system-reminder|t3_context|pasted_content[^>]*|local-command-stdout)>.*?"
-    r"</(system-reminder|t3_context|pasted_content|local-command-stdout)>",
+    r"<(system-reminder|t3_context|t3_code_instructions|runtime_info|"
+    r"pasted_content[^>]*|local-command-stdout)>.*?"
+    r"</(system-reminder|t3_context|t3_code_instructions|runtime_info|"
+    r"pasted_content|local-command-stdout)>",
     re.S,
 )
+USER_REQUEST_BLOCK = re.compile(r"<user_request>(.*?)</user_request>", re.S)
 PASTE_BLOCK = re.compile(r"<pasted_content[^>]*>(.*?)</pasted_content[^>]*>", re.S)
 SLASH = re.compile(r"<command-name>(.*?)</command-name>", re.S)
 SLASH_ARGS = re.compile(r"<command-args>(.*?)</command-args>", re.S)
 # Project dirs that hold eval runs, skill-creator workspaces and other scratch.
 SKIP_PROJECT = re.compile(r"^-private-tmp-|^-tmp-|-workspace-iteration-|skill-snapshot", re.I)
-# Integration tests of other tools also start Claude sessions.
+# Integration tests of other tools also start agent sessions.
 TEMP_CWD = re.compile(r"^/(private/)?var/folders/|^/tmp/")
+SUBAGENT_TOOLS = {"Agent", "Task", "invoke_subagent", "spawn_agent"}
 
 
 def text_of(content):
@@ -69,7 +80,7 @@ def text_of(content):
     for b in content:
         if isinstance(b, dict) and b.get("type") == "tool_result":
             return None
-        if isinstance(b, dict) and b.get("type") == "text":
+        if isinstance(b, dict) and b.get("type") in ("text", "input_text", "output_text"):
             parts.append(b.get("text", ""))
     return "\n".join(parts)
 
@@ -82,13 +93,18 @@ def clean(text):
         a = SLASH_ARGS.search(text)
         args = (a.group(1) if a else "").strip()
         return f"{m.group(1).strip()} {args}".strip(), True, pasted
+    req = USER_REQUEST_BLOCK.search(text)
+    if req:
+        text = req.group(1)
     t = STRIP_BLOCKS.sub("", text)
     t = re.sub(r"\[Attached file [^\]]*\]", "[attached file]", t)
     t = re.sub(r"\[Assistant quote\]\(t3-citation://[^)]*\)", "[quoting the agent]", t)
-    return t.strip(), False, pasted
+    t = t.strip()
+    is_slash = bool(re.match(r"^[/\$][a-z0-9][a-z0-9:-]*(\s|$)", t))
+    return t, is_slash, pasted
 
 
-def is_human(d):
+def is_human_claude(d):
     if d.get("type") != "user" or d.get("isSidechain") or d.get("isMeta"):
         return False
     origin = (d.get("origin") or {}).get("kind")
@@ -109,7 +125,32 @@ def parse_ts(s):
         return None
 
 
-def scan(path):
+def finalize_session(
+    harness, session_id, project_dir, cwd, branch, entry, first_ts, last_ts, prompts, tc, ac
+):
+    if not prompts:
+        return None
+    for i, p in enumerate(prompts):
+        nxt = prompts[i + 1]["tool_calls_before"] if i + 1 < len(prompts) else tc
+        p["tool_calls_after"] = nxt - p.pop("tool_calls_before")
+    minutes = round((last_ts - first_ts).total_seconds() / 60, 1) if first_ts and last_ts else None
+    return {
+        "harness": harness,
+        "session": session_id,
+        "project_dir": project_dir,
+        "cwd": cwd,
+        "branch": branch,
+        "entrypoint": entry,
+        "start": first_ts.isoformat() if first_ts else None,
+        "minutes": minutes,
+        "human_prompts": len(prompts),
+        "tool_calls": tc,
+        "subagents": ac,
+        "prompts": prompts,
+    }
+
+
+def scan_claude(path):
     prompts, tool_calls, agent_calls = [], 0, 0
     cwd = branch = entry = first_ts = last_ts = None
     with path.open(errors="ignore") as fh:
@@ -127,9 +168,9 @@ def scan(path):
                     if isinstance(b, dict) and b.get("type") == "tool_use":
                         tool_calls += 1
                         name = b.get("name") or ""
-                        if name in ("Agent", "Task") or "delegate_task" in name:
+                        if name in SUBAGENT_TOOLS or "delegate_task" in name:
                             agent_calls += 1
-            if not is_human(d):
+            if not is_human_claude(d):
                 continue
             raw = text_of((d.get("message") or {}).get("content"))
             if raw is None:
@@ -150,26 +191,143 @@ def scan(path):
                     "tool_calls_before": tool_calls,
                 }
             )
-    if not prompts:
-        return None
-    # The agent work a prompt triggered: tool calls until the next prompt.
-    for i, p in enumerate(prompts):
-        nxt = prompts[i + 1]["tool_calls_before"] if i + 1 < len(prompts) else tool_calls
-        p["tool_calls_after"] = nxt - p.pop("tool_calls_before")
-    minutes = round((last_ts - first_ts).total_seconds() / 60, 1) if first_ts else None
-    return {
-        "session": path.stem,
-        "project_dir": path.parent.name,
-        "cwd": cwd,
-        "branch": branch,
-        "entrypoint": entry,
-        "start": first_ts.isoformat() if first_ts else None,
-        "minutes": minutes,
-        "human_prompts": len(prompts),
-        "tool_calls": tool_calls,
-        "subagents": agent_calls,
-        "prompts": prompts,
-    }
+    return finalize_session(
+        "claude",
+        path.stem,
+        path.parent.name,
+        cwd,
+        branch,
+        entry,
+        first_ts,
+        last_ts,
+        prompts,
+        tool_calls,
+        agent_calls,
+    )
+
+
+def scan_codex(path):
+    prompts, tool_calls, agent_calls = [], 0, 0
+    cwd = branch = entry = first_ts = last_ts = session_id = None
+    with path.open(errors="ignore") as fh:
+        for line in fh:
+            try:
+                d = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            ts = parse_ts(d.get("timestamp"))
+            if ts:
+                first_ts = first_ts or ts
+                last_ts = ts
+            kind = d.get("type")
+            payload = d.get("payload") or {}
+            if kind == "session_meta" and isinstance(payload, dict):
+                if payload.get("parent_thread_id"):
+                    return None
+                session_id = session_id or payload.get("id")
+                cwd = cwd or payload.get("cwd")
+                entry = entry or payload.get("originator") or payload.get("source")
+                git_meta = payload.get("git")
+                if isinstance(git_meta, dict):
+                    branch = branch or git_meta.get("branch")
+            elif kind == "response_item" and isinstance(payload, dict):
+                ptype = payload.get("type")
+                if ptype in ("function_call", "custom_tool_call"):
+                    tool_calls += 1
+                    name = payload.get("name") or ""
+                    if name in SUBAGENT_TOOLS or "delegate_task" in name:
+                        agent_calls += 1
+                elif ptype == "message" and payload.get("role") == "user":
+                    raw = text_of(payload.get("content"))
+                    if raw is None:
+                        continue
+                    t, slash, pasted = clean(raw)
+                    if not t or t.startswith(AUTOMATED_PREFIXES) or AUTOMATED_RE.search(t[:300]):
+                        continue
+                    prompts.append(
+                        {
+                            "ts": d.get("timestamp"),
+                            "text": t,
+                            "chars": len(t),
+                            "pasted_chars": pasted,
+                            "slash_command": slash,
+                            "tool_calls_before": tool_calls,
+                        }
+                    )
+    return finalize_session(
+        "codex",
+        session_id or path.stem,
+        "codex",
+        cwd,
+        branch,
+        entry or "codex",
+        first_ts,
+        last_ts,
+        prompts,
+        tool_calls,
+        agent_calls,
+    )
+
+
+def scan_antigravity(path):
+    prompts, tool_calls, agent_calls = [], 0, 0
+    cwd = first_ts = last_ts = None
+    session_id = path.parents[2].name if len(path.parents) > 2 else path.stem
+    with path.open(errors="ignore") as fh:
+        for line in fh:
+            try:
+                d = json.loads(line)
+            except json.JSONDecodeError:
+                continue
+            ts = parse_ts(d.get("created_at"))
+            if ts:
+                first_ts = first_ts or ts
+                last_ts = ts
+            kind = d.get("type")
+            if kind == "PLANNER_RESPONSE":
+                for call in d.get("tool_calls") or []:
+                    if not isinstance(call, dict):
+                        continue
+                    tool_calls += 1
+                    name = call.get("name") or call.get("tool_name") or ""
+                    if name in SUBAGENT_TOOLS or "delegate_task" in name:
+                        agent_calls += 1
+            elif kind == "USER_INPUT":
+                raw = d.get("content")
+                if not isinstance(raw, str):
+                    raw = text_of(raw)
+                if raw is None:
+                    continue
+                if not cwd:
+                    m = re.search(r"Command Working Directory:\s*(.+)", raw)
+                    if m:
+                        cwd = m.group(1).strip()
+                t, slash, pasted = clean(raw)
+                if not t or t.startswith(AUTOMATED_PREFIXES) or AUTOMATED_RE.search(t[:300]):
+                    continue
+                prompts.append(
+                    {
+                        "ts": d.get("created_at"),
+                        "text": t,
+                        "chars": len(t),
+                        "pasted_chars": pasted,
+                        "slash_command": slash,
+                        "tool_calls_before": tool_calls,
+                    }
+                )
+    return finalize_session(
+        "antigravity",
+        session_id,
+        "antigravity",
+        cwd,
+        None,
+        "antigravity",
+        first_ts,
+        last_ts,
+        prompts,
+        tool_calls,
+        agent_calls,
+    )
 
 
 def place(cwd):
@@ -194,22 +352,65 @@ def median(xs):
     return statistics.median(xs) if xs else 0
 
 
-def collect(projects_dir, days, project):
+def keep_session(s, cut, project):
+    if not s or not s["start"]:
+        return False
+    if s["cwd"] and TEMP_CWD.match(s["cwd"]):
+        return False
+    if project and project.lower() not in (s["cwd"] or "").lower():
+        return False
+    parsed = parse_ts(s["start"])
+    return bool(parsed and parsed.timestamp() >= cut - 86400)
+
+
+def collect(projects_dir, days, project, harness="all"):
     cut = time.time() - days * 86400
     sessions = []
-    for proj in projects_dir.iterdir():
-        if not proj.is_dir() or SKIP_PROJECT.search(proj.name):
-            continue
-        for f in proj.glob("*.jsonl"):
-            if f.stat().st_mtime < cut:
+
+    if harness in ("all", "claude") and projects_dir.is_dir():
+        for proj in projects_dir.iterdir():
+            if not proj.is_dir() or SKIP_PROJECT.search(proj.name):
                 continue
-            s = scan(f)
-            if not s or not s["start"] or (s["cwd"] and TEMP_CWD.match(s["cwd"])):
+            for f in proj.glob("*.jsonl"):
+                if f.stat().st_mtime < cut:
+                    continue
+                s = scan_claude(f)
+                if keep_session(s, cut, project):
+                    sessions.append(s)
+
+    if harness in ("all", "codex"):
+        codex_home = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+        codex_sessions = codex_home / "sessions"
+        if codex_sessions.is_dir():
+            for f in codex_sessions.rglob("*.jsonl"):
+                if f.stat().st_mtime < cut:
+                    continue
+                s = scan_codex(f)
+                if keep_session(s, cut, project):
+                    sessions.append(s)
+
+    if harness in ("all", "antigravity"):
+        agy_roots = [
+            Path.home() / ".gemini" / "antigravity-cli" / "brain",
+            *(
+                p / "antigravity-acp" / "brain"
+                for p in (Path.home() / ".t3" / "userdata" / "providers" / "antigravity").glob("*")
+                if p.is_dir()
+            ),
+        ]
+        seen_paths = set()
+        for root in agy_roots:
+            if not root.is_dir():
                 continue
-            if project and project.lower() not in (s["cwd"] or "").lower():
-                continue
-            if parse_ts(s["start"]).timestamp() >= cut - 86400:
-                sessions.append(s)
+            for f in root.glob("*/.system_generated/logs/transcript.jsonl"):
+                resolved = f.resolve()
+                if resolved in seen_paths or f.stat().st_mtime < cut:
+                    continue
+                seen_paths.add(resolved)
+                s = scan_antigravity(f)
+                if keep_session(s, cut, project):
+                    sessions.append(s)
+
     return sorted(sessions, key=lambda s: s["start"])
 
 
@@ -221,6 +422,7 @@ def summarize(sessions, days):
         "window_days": days,
         "generated": datetime.now(UTC).isoformat(),
         "sessions": len(sessions),
+        "by_harness": sorted(Counter(s.get("harness", "claude") for s in sessions).items()),
         "human_prompts": len(all_p),
         "first_prompt_chars_median": median([p["chars"] for p in firsts]),
         "followup_chars_median": median([p["chars"] for p in follow]),
@@ -248,8 +450,9 @@ def print_digest(summary, sessions):
     for i, s in enumerate(sessions, 1):
         p0 = s["prompts"][0]
         where = (s["cwd"] or "?").replace(HOME, "~")
+        harness = s.get("harness", "claude")
         print(
-            f"\n[{i}] {s['start'][:16]} {where} | {s['minutes']}m | "
+            f"\n[{i}] {s['start'][:16]} [{harness}] {where} | {s['minutes']}m | "
             f"prompts={s['human_prompts']} tools={s['tool_calls']} subagents={s['subagents']}"
         )
         paste = f" +{p0['pasted_chars']} pasted" if p0["pasted_chars"] else ""
@@ -264,11 +467,17 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--days", type=float, default=14)
     ap.add_argument("--projects-dir", type=Path, default=Path.home() / ".claude" / "projects")
+    ap.add_argument(
+        "--harness",
+        choices=["all", "claude", "codex", "antigravity"],
+        default="all",
+        help="which harness transcripts to scan (default: all)",
+    )
     ap.add_argument("--out", type=Path)
     ap.add_argument("--project", help="keep only sessions whose working directory contains this")
     a = ap.parse_args()
 
-    sessions = collect(a.projects_dir, a.days, a.project)
+    sessions = collect(a.projects_dir, a.days, a.project, a.harness)
     summary = summarize(sessions, a.days)
     if a.out:
         a.out.parent.mkdir(parents=True, exist_ok=True)

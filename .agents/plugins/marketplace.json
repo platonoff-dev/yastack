@@ -1,0 +1,20 @@
+{
+  "name": "yastack",
+  "interface": {
+    "displayName": "yastack"
+  },
+  "plugins": [
+    {
+      "name": "yastack",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    }
+  ]
+}
