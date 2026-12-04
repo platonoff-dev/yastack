@@ -130,7 +130,8 @@ Rules:
 - `pre-commit autoupdate`: bump the pinned hook revisions.
 - `python3 scripts/check.py`: validate invariants only. Exits non-zero with one line per violation.
 - `claude plugin validate .`: check the Claude Code manifests (passes with expected warnings for omitted `version` and root `CLAUDE.md`).
-- `agy plugin validate .`: check the Antigravity manifest (passes with expected warning for omitted `version`).
+- `agy plugin validate .`: check the Antigravity manifest (passes with expected warnings for omitted `version` and root `AGENTS.md`).
+- `make sync` / `make update`: install or update `yastack` across every detected provider CLI (`claude`, `agy`, `codex`) via `scripts/install.sh`.
 - `claude --plugin-dir .`: load this checkout's plugin in Claude Code for one session.
 - `codex plugin marketplace add "$PWD"` then `codex plugin add yastack@yastack`: install from this checkout in Codex.
 - `agy plugin install "$PWD"`: install from this checkout in Antigravity CLI.

@@ -11,7 +11,26 @@ Everything else grows from real use, one observed failure at a time.
 
 ## Install
 
-### Claude Code
+### All providers at once (recommended)
+
+On any machine or server, clone/fast-forward `~/.local/share/yastack` and install or update every provider CLI found on `PATH` (`claude`, `agy`, `codex`):
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/platonoff-dev/yastack/main/scripts/install.sh | bash
+```
+
+From an existing main checkout:
+
+```bash
+make sync    # install or update all detected providers from this checkout
+make update  # git pull --ff-only, then sync all detected providers
+```
+
+The script skips providers that are not installed on that machine and refuses linked git worktrees by default so deleting a worktree never breaks an installed plugin.
+
+### Manual per-provider install
+
+#### Claude Code
 
 In Claude Code (2.1.275 or later):
 
@@ -28,7 +47,7 @@ claude plugin install yastack@yastack
 
 Skills are namespaced as `yastack:<skill>`. A bare name still works when no other skill has it, so `/yastack <task>` runs the entry point. The plugin omits `version`, so every commit on `main` is a new version.
 
-### Antigravity CLI (`agy`)
+#### Antigravity CLI (`agy`)
 
 Install from a local clone or GitHub URL:
 
@@ -46,7 +65,7 @@ For live development from a single checkout without reinstalling on every edit, 
 }
 ```
 
-### Codex CLI
+#### Codex CLI
 
 Install from a local clone or Git repository:
 
