@@ -16,7 +16,6 @@ from pathlib import Path
 SKILL = Path(__file__).resolve().parent.parent
 REGISTRY = SKILL / "providers.toml"
 LOCAL = Path(os.environ.get("YASTACK_PEERS", Path.home() / ".config" / "yastack" / "peers.toml"))
-PARENT_VENDOR = "anthropic"
 NO_PEER = 3
 DIRTY_FAILURE = 4
 PLACEHOLDER = re.compile(r"\{(\w+)\}")
@@ -29,6 +28,35 @@ class Unavailable(Exception):
 
 def log(msg):
     print(f"peer: {msg}", file=sys.stderr)
+
+
+def detect_host_vendor(override=None):
+    """Identify the vendor hosting this session so peer.py skips it."""
+    if override is not None:
+        return override.strip().lower()
+    env_override = os.environ.get("YASTACK_HOST_VENDOR")
+    if env_override is not None:
+        return env_override.strip().lower()
+    if (
+        os.environ.get("ANTIGRAVITY_AGENT")
+        or os.environ.get("ANTIGRAVITY_CONVERSATION_ID")
+        or os.environ.get("GEMINI_CLI")
+    ):
+        return "google"
+    if (
+        os.environ.get("CODEX_THREAD_ID")
+        or os.environ.get("CODEX_SESSION_ID")
+        or os.environ.get("CODEX_SANDBOX")
+        or os.environ.get("CODEX_CI")
+    ):
+        return "openai"
+    if (
+        os.environ.get("CLAUDECODE")
+        or os.environ.get("CLAUDE_CODE_SESSION_ID")
+        or os.environ.get("CLAUDE_CODE_ENTRYPOINT")
+    ):
+        return "anthropic"
+    return ""
 
 
 def load():
@@ -77,9 +105,9 @@ def is_linked_worktree(cwd):
     return Path(git_dir).resolve() != (Path(cwd) / common).resolve()
 
 
-def check(provider):
-    if provider["vendor"] == PARENT_VENDOR:
-        raise Unavailable(f"vendor {PARENT_VENDOR} is the parent's own")
+def check(provider, host_vendor):
+    if host_vendor and provider["vendor"] == host_vendor:
+        raise Unavailable(f"vendor {host_vendor} is the parent's own")
     if not shutil.which(provider["bin"]):
         raise Unavailable(f"{provider['bin']} not on PATH")
     detect = provider.get("detect")
@@ -167,6 +195,34 @@ def open_transcript(provider, name, mode):
         return None
 
 
+def parse_stdout_json(raw):
+    """Extract (final_text, model) from Claude or Antigravity JSON print output."""
+    text = (raw or "").strip()
+    if not text:
+        raise Unavailable("empty JSON stdout")
+    try:
+        payload = json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise Unavailable(f"invalid JSON stdout: {exc}") from None
+    if not isinstance(payload, dict):
+        raise Unavailable("unexpected JSON payload")
+    if payload.get("is_error") or payload.get("status") not in (None, "SUCCESS"):
+        err = payload.get("error") or payload.get("result") or payload.get("status")
+        raise Unavailable(f"provider error: {str(err)[:300]}")
+    final = payload.get("result")
+    if final is None:
+        final = payload.get("response")
+    if not isinstance(final, str) or not final.strip():
+        raise Unavailable("finished without a final message")
+    model = payload.get("model")
+    if not model and isinstance(payload.get("modelUsage"), dict) and payload["modelUsage"]:
+        model = max(
+            payload["modelUsage"].items(),
+            key=lambda kv: kv[1].get("costUSD", 0) if isinstance(kv[1], dict) else 0,
+        )[0]
+    return final, model
+
+
 def attempt(provider, name, mode, cwd, prompt, out, timeout, base_ref):
     values = {
         "prompt": prompt,
@@ -175,7 +231,8 @@ def attempt(provider, name, mode, cwd, prompt, out, timeout, base_ref):
         "model": provider.get("model", ""),
         "effort": provider.get("effort", ""),
     }
-    transcript = open_transcript(provider, name, mode)
+    output_mode = provider.get("output_mode", "file")
+    transcript = open_transcript(provider, name, mode) if output_mode == "file" else None
     model = None
     try:
         try:
@@ -194,23 +251,29 @@ def attempt(provider, name, mode, cwd, prompt, out, timeout, base_ref):
             stream = transcript.stream if transcript else None
             raise Unavailable(f"exit {run.returncode}: {failure(run, stream)}")
 
-        if not out.is_file() or not out.read_text().strip():
-            raise Unavailable("finished without a final message")
-        # `--json` drops the stderr header that names the model.
-        match = re.search(provider["model_pattern"], run.stderr)
-        model = match[1] if match else provider.get("model")
+        if output_mode == "stdout-json":
+            final, json_model = parse_stdout_json(run.stdout)
+            out.write_text(final if final.endswith("\n") else final + "\n")
+            model = json_model or provider.get("model")
+        else:
+            if not out.is_file() or not out.read_text().strip():
+                raise Unavailable("finished without a final message")
+            pattern = provider.get("model_pattern")
+            match = re.search(pattern, run.stderr) if pattern else None
+            model = match[1] if match else provider.get("model")
         return model or "default"
     finally:
         if transcript:
             transcript.end(model)
 
 
-def cmd_list(_args):
+def cmd_list(args):
     order, providers = load()
+    host_vendor = detect_host_vendor(args.host_vendor)
     for name in order:
         provider = providers[name]
         try:
-            check(provider)
+            check(provider, host_vendor)
             status = "ready" if provider.get("detect") else "installed; login not checked"
         except Unavailable as why:
             status = f"unavailable: {why}"
@@ -222,6 +285,7 @@ def cmd_list(_args):
 
 def cmd_run(args):
     order, providers = load()
+    host_vendor = detect_host_vendor(args.host_vendor)
     if args.provider:
         if args.provider not in providers:
             sys.exit(f"peer: unknown provider {args.provider!r}")
@@ -253,7 +317,7 @@ def cmd_run(args):
         try:
             if args.mode == "review" and "review" not in provider:
                 raise Unavailable("no review command")
-            check(provider)
+            check(provider, host_vendor)
             model = attempt(provider, name, args.mode, cwd, prompt, out, remaining, args.base)
         except Unavailable as why:
             log(f"skip {name}: {why}")
@@ -270,9 +334,9 @@ def cmd_run(args):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("list", help="show each provider and whether it can run").set_defaults(
-        func=cmd_list
-    )
+    list_cmd = sub.add_parser("list", help="show each provider and whether it can run")
+    list_cmd.add_argument("--host-vendor", help="override detected host vendor to skip")
+    list_cmd.set_defaults(func=cmd_list)
     run = sub.add_parser("run", help="run one brief on the first peer that can")
     run.add_argument("--mode", choices=["read-only", "write"], required=True)
     run.add_argument("--prompt-file", required=True)
@@ -285,6 +349,7 @@ def main():
         cmd.add_argument("--out", required=True, help="file that receives the peer's final message")
         cmd.add_argument("--cwd", default=".", help="directory the peer works in")
         cmd.add_argument("--provider", help="run only this provider")
+        cmd.add_argument("--host-vendor", help="override detected host vendor to skip")
         cmd.add_argument("--timeout", type=int, default=1500, help="seconds across all attempts")
         cmd.set_defaults(func=cmd_run)
     args = parser.parse_args()

@@ -1,6 +1,6 @@
 ---
 name: transcript
-description: Find the exact transcript of the active Claude Code run, read it as a numbered digest, list its subagents' transcripts, and hand it to a reviewer.
+description: Find the exact transcript of the active run (Claude Code, Antigravity, or Codex), read it as a numbered digest, list its subagents' transcripts, and hand it to a reviewer.
 ---
 
 # Transcript
@@ -13,7 +13,13 @@ Use this when a step reads the active run's transcript: auditing a decision log,
 
 Run `python3 <script> path`.
 
-The script matches this run's own id: `$CLAUDE_CODE_SESSION_ID` maps to `~/.claude/projects/*/<id>.jsonl` (or under `$CLAUDE_CONFIG_DIR`). It exits 1 unless exactly one file matches. Never fall back to the newest file, because another session in the same project may have written it last. Never read another session's transcript unless the user asks.
+The script matches this run's own id for the active harness:
+
+- **Antigravity:** `$ANTIGRAVITY_CONVERSATION_ID` → `<app_data_dir>/brain/<id>/.system_generated/logs/transcript.jsonl`.
+- **Claude Code:** `$CLAUDE_CODE_SESSION_ID` → `~/.claude/projects/*/<id>.jsonl` (or under `$CLAUDE_CONFIG_DIR`).
+- **Codex:** `$CODEX_THREAD_ID` / `$CODEX_SESSION_ID` → `~/.codex/sessions/**/*-<id>.jsonl` (or under `$CODEX_HOME`).
+
+It exits 1 unless exactly one file matches. Never fall back to the newest file, because another session in the same project may have written it last. Never read another session's transcript unless the user asks.
 
 The file is live. It holds everything up to the last finished tool call. The current call's output lands after the call returns.
 
@@ -22,7 +28,7 @@ The file is live. It holds everything up to the last finished tool call. The cur
 - `python3 <script> digest <file>` prints one line per message, tool call, and tool result, as `L<n> <role>: <text>`. Add `--from <n>` to resume where you stopped and `--width <chars>` to widen lines.
 - Cite evidence by line number. Open the raw record with `sed -n '<n>p' <file>`.
 - `python3 <script> subagents <file>` lists the transcripts of subagents the run spawned. Digest them the same way.
-- Subagent briefs are readable in the parent's `Agent` tool call.
+- Subagent briefs are readable in the parent's subagent tool call (`Agent`, `invoke_subagent`, `spawn_agent`, or `delegate_task`).
 
 ## Hand it to a reviewer
 

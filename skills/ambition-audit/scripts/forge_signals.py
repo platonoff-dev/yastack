@@ -34,7 +34,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from git_signals import resolve_repos  # noqa: E402
 
 WAITING = re.compile(r"human|discuss|blocked|question|needs?-(input|decision)|waiting", re.I)
-QUEUED = r"agent|\bbot\b|\bai\b|claude"
+QUEUED = r"agent|\bbot\b|\bai\b|claude|codex|gemini|antigravity"
 
 
 def run_json(*cmd):
