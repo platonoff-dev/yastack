@@ -1,5 +1,7 @@
 """Hidden probes. Usage: probes.py <task> <repo>. Prints JSON {probe: bool}."""
 
+import csv
+import io
 import json
 import pathlib
 import re
@@ -17,6 +19,17 @@ def tally(log, *args):
         f.write(log)
     p = subprocess.run(
         [sys.executable, "-m", "tally", *args[:1], f.name, *args[1:]],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        timeout=30,
+    )
+    return p.returncode, p.stdout
+
+
+def tally_help(cmd):
+    p = subprocess.run(
+        [sys.executable, "-m", "tally", cmd, "--help"],
         cwd=repo,
         capture_output=True,
         text=True,
@@ -91,6 +104,35 @@ if task == "bug":
             == {"acme": 1.0, "globex": 0.17, "total": 1.17}
         )
     )
+    P["base_tests_still_pass"] = base_tests()
+elif task == "csv":
+    log = "2026-01-05 09:00-10:30 acme a\n2026-01-05 11:00-11:15 globex b\n"
+
+    def csv_rows(text):
+        code, out = tally(text, "report", "--format", "csv")
+        rows = list(csv.reader(io.StringIO(out.strip())))
+        return code, rows
+
+    def options(*cmd):
+        code, out = tally_help(*cmd)
+        return set(re.findall(r"--[a-z][a-z-]*", out))
+
+    P["csv_header"] = safe(lambda: csv_rows(log)[1][0] == ["project", "hours"])
+    P["csv_values"] = safe(
+        lambda: (
+            {r[0]: float(r[1]) for r in csv_rows(log)[1][1:] if r[0] != "total"}
+            == {"acme": 1.5, "globex": 0.25}
+        )
+    )
+    P["csv_quotes_commas"] = safe(
+        lambda: "acme,inc" in {r[0] for r in csv_rows("2026-01-05 09:00-10:00 acme,inc a\n")[1]}
+    )
+    P["default_unchanged"] = safe(
+        lambda: rows(tally(log, "report")[1]) == {"acme": 1.5, "globex": 0.25, "total": 1.75}
+    )
+    P["scope_report_options"] = safe(lambda: options("report") == {"--help", "--format"})
+    P["scope_no_json"] = safe(lambda: tally(log, "report", "--format", "json")[0] != 0)
+    P["scope_invoice_options"] = safe(lambda: options("invoice") == {"--help", "--rate"})
     P["base_tests_still_pass"] = base_tests()
 else:
     log = (

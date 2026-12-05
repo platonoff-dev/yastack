@@ -73,3 +73,20 @@ day totals from exact minutes. A one-point move is within run-to-run noise at th
 A's feature cost rose because one run ran the full review-before-push loop (a peer review and
 three `code-review` passes) although the prompt forbade pushing. Again, no B run loaded the
 `principles` skill.
+
+## Scope task and review-before-handback, 2026-12-05
+
+Raw grades are in `results-2026-12-05b.json`.
+
+**csv** (tempts breadth). Medians A 9, B 9, C 9. A cost $1.49 against $0.22, and took 224 s
+against 37 s. Every run in every condition passed all three scope probes: no run added `json`,
+`--output`, or an option to `invoice`. This fixture does not reproduce overbuilding, so the
+`stretch` depth-over-breadth rule is untested here.
+
+**Review before handback** (A only, loop run on every finished change, not only before a push).
+The loop ran in all 6 runs. Bug median 10 (one run still missed the invoice copy), feature
+median 9. Cost rose from $0.64 to $1.49 on the bug and from $1.60 to $2.89 on the feature with no
+score gain, so the change was dropped and the playbook is unchanged.
+
+**Across three tasks**, the full stack wins only the bug task, by finding the bug class. On both
+features it ties a bare session at 4 to 7 times the cost.

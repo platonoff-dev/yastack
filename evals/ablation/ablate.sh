@@ -5,6 +5,7 @@ set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(git -C "$HERE" rev-parse --show-toplevel)"
 REV="${1:-HEAD}" REPS="${2:-3}" WORK="${WORK:-/tmp/yastack-ablation}" JOBS="${JOBS:-6}"
+TASKS="${TASKS:-bug feature csv}" CONDS="${CONDS:-A B C}"
 G=(git -c user.name=eval -c user.email=eval@example.invalid)
 
 if [ "${1:-}" = "--one" ]; then
@@ -41,7 +42,8 @@ for cond in A B C; do
   esac
 done
 
-for t in bug feature; do for c in A B C; do for r in $(seq "$REPS"); do echo "$t $c $r"; done; done; done |
+for t in $TASKS; do for c in $CONDS; do for r in $(seq "$REPS"); do echo "$t $c $r"; done; done; done |
   shuf | xargs -P "$JOBS" -L 1 "$0" --one
 python3 "$HERE/grade.py" "$WORK"
-python3 "$HERE/judge.py" "$WORK" bug & python3 "$HERE/judge.py" "$WORK" feature & wait
+for t in $TASKS; do python3 "$HERE/judge.py" "$WORK" "$t" & done
+wait

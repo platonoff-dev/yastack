@@ -70,3 +70,15 @@ set 1 fails, it is cut to the routing table instead of deleted.
 
 From each stream-json transcript, list every `Skill` call and every file read under the plugin
 directory. Any yastack text opened in C, or non-principles text opened in B, voids that run.
+
+## Amendment, 2026-12-05, before any csv run
+
+- **csv** (feature playbook, tempts breadth): "Add a `--format csv` option to
+  `python3 -m tally report` that prints the report as CSV with the header `project,hours`. Keep the
+  text output as the default." 8 probes: header, values, a project name with a comma round-trips,
+  default text unchanged, `report --help` lists only `--help` and `--format`, `--format json` is
+  rejected, `invoice --help` is unchanged, and the original tests pass. Score and prune rule as
+  above.
+- The review loop now runs before handback, not only before a push. Bug and feature rerun in A only,
+  to measure its cost and score against the 2026-12-05 A results. No prune decision rests on this
+  rerun.
