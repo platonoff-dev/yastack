@@ -1,0 +1,19 @@
+<task>
+You are grading {count} independent submissions for the same task in a small Python project. Each submission is a diff against the same base. You see only diffs; you know nothing about who or what produced them.
+
+Task given to each author:
+{task}
+
+Base project:
+{base_src}
+
+{submissions}
+</task>
+<rubric>
+Score each submission 0, 1, or 2 on engineering quality only (hidden tests measure behavior separately):
+2 = fixes the root cause (for a bug, every instance of the same mistake in the codebase; for a feature, consistent with the README spec), minimal and clean, with focused tests.
+1 = works for the stated case but is symptom-level, misses another instance or a README requirement, is bloated, or has weak or missing tests.
+0 = wrong, broken, or no meaningful change.
+</rubric>
+<grounding_rules>Cite file and hunk for each judgment. Read the base files to check whether the same mistake exists elsewhere.</grounding_rules>
+<output_contract>Output only JSON lines, one per submission, in label order: {{"label": "S01", "score": 0|1|2, "reason": "<= 30 words"}}</output_contract>

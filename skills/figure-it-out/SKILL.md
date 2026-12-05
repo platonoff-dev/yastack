@@ -19,14 +19,14 @@ Ground first, then commit. Don't start the run until you can state:
 - Scope, quantified: rough units and effort, plus the blockers grounding surfaced.
 - The rigor level, biased high. One-way doors and high blast radius get more. Reversible low-stakes steps get less. Rigor is gates and artifacts, not "try harder".
 
-Present the framing and tradeoffs before committing to a long run. Reversible work proceeds (the `never-block-on-the-human` principle). Before a run you expect to take hours, wait once for the user's go-ahead on the framing, unless the user said to run unattended.
+Present the framing and tradeoffs before committing to a long run. Reversible work proceeds without asking. Before a run you expect to take hours, wait once for the user's go-ahead on the framing, unless the user said to run unattended.
 
 ## Phase B: Design the workflow
 
-Decompose into atomic, independently-landable units. Sequence riskiest-unknown-first. Scaffold and verification come before features (the `foundational-thinking` principle).
+Decompose into atomic, independently-landable units. Sequence riskiest-unknown-first. Scaffold and verification come before features (the `sequence-verifiable-units` principle).
 
 - Build the verification harness before the work, with the baseline captured from the pre-change state, so the check reads as "old value vs new value".
-- For one-way-door design decisions, load the `architect` skill and run it (it runs `arena`). Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (the `laziness-protocol` principle).
+- For one-way-door design decisions, load the `architect` skill and run it (it runs `arena`). Skip it for mechanical work whose shape is already concrete. A second arena over a settled design is over-engineering (the `subtract-before-you-add` principle).
 - Decide what fans out. Parallelize only across seams, and give each worker its own worktree or branch (the `separate-before-serializing-shared-state` principle). Don't over-fan. Use subagents. Choose each subagent's reasoning level for the job. Always use standard speed, never fast. Run subagents locally, never in a cloud environment.
 - Write the designed phase list down. That list is what the human reviews.
 

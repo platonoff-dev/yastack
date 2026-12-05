@@ -25,6 +25,13 @@ IMPLICIT_FALSE = re.compile(
     re.M,
 )
 READ_PLAYBOOK = re.compile(r"\bopen and read\b", re.I)
+SKILL_REF = re.compile(r"`([a-z0-9-]+)` skill\b")
+# Skills a step may name that ship with a harness, not with yastack.
+EXTERNAL_SKILLS = {"code-review"}
+MAX_DESCRIPTION = 450
+LONG_DASH = "\u2014"
+# Harness-specific names that break the other harnesses. Say the capability instead.
+HARNESS_ISMS = re.compile(r"subagent_type|TodoWrite|~/\.cursor|\.mdc\b|\byastack:[a-z]")
 
 errors = []
 
@@ -73,6 +80,8 @@ def check_manifests():
             continue
         if data.get("name") != ENTRY:
             errors.append(f"{rel(path)}: name is {data.get('name')!r}, expected {ENTRY!r}")
+        if path.parent.name == ".claude-plugin" and "version" in data:
+            errors.append(f"{rel(path)}: drop 'version' so every commit is a version")
         if path.parent.name == ".codex-plugin" and data.get("skills") != "./skills/":
             errors.append(f"{rel(path)}: skills must be './skills/'")
 
@@ -111,6 +120,11 @@ for skill in skill_dirs:
         errors.append(f"{rel(md)}: name is {fm.get('name')!r}, expected {skill.name!r}")
     if not fm.get("description"):
         errors.append(f"{rel(md)}: empty description")
+    elif len(fm["description"]) > MAX_DESCRIPTION:
+        errors.append(
+            f"{rel(md)}: description is {len(fm['description'])} chars, max {MAX_DESCRIPTION};"
+            " it sits in every session's skill list"
+        )
     # Only USER_ONLY skills disable model/implicit invocation. Both Claude/Gemini frontmatter
     # and Codex agents/openai.yaml must agree.
     user_only = skill.name in USER_ONLY
@@ -180,6 +194,26 @@ for skill in skill_dirs:
     if named and f"`{PRINCIPLES}` skill" not in text:
         errors.append(f"skills/{skill.name}: names a principle but never the `principles` skill")
 
+# Product text follows the reply rules it teaches, names only skills that exist, and stays
+# harness-agnostic.
+skill_names = {p.name for p in skill_dirs}
+for path in sorted(SKILLS.rglob("*.md")):
+    for n, line in enumerate(path.read_text().splitlines(), 1):
+        if LONG_DASH in line:
+            errors.append(f"{rel(path)}:{n}: long dash; use a period, a colon list, or 'label.'")
+        for name in SKILL_REF.findall(line):
+            if name not in skill_names | EXTERNAL_SKILLS:
+                errors.append(f"{rel(path)}:{n}: names missing skill {name!r}")
+            elif name in USER_ONLY and not path.is_relative_to(SKILLS / name):
+                errors.append(f"{rel(path)}:{n}: routes to user-only skill {name!r}")
+        if HARNESS_ISMS.search(line):
+            errors.append(f"{rel(path)}:{n}: harness-specific name; describe the capability")
+
+for path in sorted((SKILLS / PRINCIPLES).glob("*.md")):
+    body = re.sub(r"\A(?:<!--.*?-->\s*)*", "", path.read_text(), flags=re.S)
+    if path.name != "SKILL.md" and not body.startswith("# "):
+        errors.append(f"{rel(path)}: a principle starts with '# Title' and has no frontmatter")
+
 # "Open a todolist" names no tool. Use the router's checklist rule.
 for path in sorted(SKILLS.rglob("*.md")):
     for n, line in enumerate(path.read_text().splitlines(), 1):
@@ -203,6 +237,15 @@ if entry_md.is_file():
     if index.is_file():
         present = {p.stem for p in index.parent.glob("*.md")} - {"SKILL"}
         listed = set(PRINCIPLE_ITEM.findall(index.read_text()))
+        for title, name in re.findall(
+            r"^- \[([^\]]+)\]\(([a-z0-9-]+)\.md\)\.", index.read_text(), re.M
+        ):
+            path = index.parent / f"{name}.md"
+            heading = re.search(r"^# (.+)$", path.read_text(), re.M) if path.is_file() else None
+            if heading and heading.group(1).strip() != title:
+                errors.append(
+                    f"skills/{PRINCIPLES}/{name}.md: '# {heading.group(1)}' != index '{title}'"
+                )
         for name in sorted(present - listed):
             errors.append(
                 f"skills/{PRINCIPLES}/{name}.md: not listed as '- [Title]({name}.md).' in the index"

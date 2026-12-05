@@ -5,7 +5,7 @@
 Be scientific. Every shipped line traces to runtime evidence. Belt-and-suspenders that "might help" is a hypothesis, not a fix. It does not ship. When evidence refutes a hypothesis, revert what it motivated. The smallest change the evidence justifies ships, nothing more.
 
 1. Reproduce it yourself on the matching surface via the matching control skill, `control-cli` for CLIs and TUIs or `control-ui` for browser, Electron, and web UIs, even when a debug or instrumentation protocol says to ask the user to reproduce. Ask the user only with a stated, specific reason the control surface cannot reach the target, and only after driving it as far as it goes. If it won't reproduce directly, synthesize the trigger, tighten conditions, or instrument until it fires.
-2. Binary-search the cause. Form the candidate hypotheses, then rule them out until one survives.
+2. Binary-search the cause, per the `fix-root-causes` principle. Form the candidate hypotheses, then rule them out until one survives. After a second failed fix, switch to the `attack-the-premise` principle.
    - Seed them with a trace of the affected subsystem and the `why` skill for regression history.
    - Each pass, take the split that cuts the most remaining problem space, get runtime evidence, eliminate.
    - When program state is unclear, add instrumentation or logging and read it as the code runs. Don't guess.

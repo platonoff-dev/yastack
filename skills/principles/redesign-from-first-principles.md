@@ -1,4 +1,4 @@
-# Redesign From First Principles
+# Redesign from First Principles
 
 When integrating a change, don't bolt it onto the existing design. Redesign as if the requirement had been a foundational assumption from the start.
 
