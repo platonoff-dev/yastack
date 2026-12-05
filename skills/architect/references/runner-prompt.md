@@ -15,6 +15,6 @@ Read in full each principle named below, then apply the following discipline. Th
 - Validate at boundaries, trust types inside, per the `boundary-discipline` principle. Business logic as pure functions. The shell stays thin.
 - Single source of truth per invariant. Derive instead of sync.
 - Idempotent state transitions where applicable, per the `make-operations-idempotent` principle. Ask what happens if the operation runs twice or crashes halfway.
-- Short call chains. If tracing the flow needs more than three files, flatten the hierarchy, per the `laziness-protocol` and `minimize-reader-load` principles.
+- Short call chains. If tracing the flow needs more than three files, flatten the hierarchy, per the `subtract-before-you-add` and `minimize-reader-load` principles.
 
 You are one of the parallel subagents. Produce the best design you can make. Don't hedge against the others. Differences between candidates are the signal used to pick a base and graft. Converging on a safe-looking middle defeats the exploration.

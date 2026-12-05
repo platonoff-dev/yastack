@@ -57,3 +57,19 @@ though both playbooks say to delegate.
 **Limits.** Two tasks, three replicates, one model. The fixture's second bug instance was planted
 by someone who knew the stack looks for bug classes. Treat the bug result as "the stack does what
 it claims", not as a general effect size.
+
+## Rerun, 2026-12-05, after merging principles and rebalancing `stretch`
+
+Same harness, new text: 4 principles merged or removed, and `stretch` now builds depth on the
+asked behavior and lists new surface as proposals. Raw grades are in `results-2026-12-05.json`.
+
+| Task | A | B | C | A median cost | A median time |
+| --- | --- | --- | --- | --- | --- |
+| bug | 10, 9, 10 (10) | 7, 7, 7 (7) | 7, 7, 7 (7) | $0.64 | 103 s |
+| feature | 10, 10, 9 (10) | 10, 9, 9 (9) | 9, 10, 10 (10) | $1.60 | 328 s |
+
+The bug result held. On the feature, no A run changed default output, and two of three fixed the
+day totals from exact minutes. A one-point move is within run-to-run noise at three replicates.
+A's feature cost rose because one run ran the full review-before-push loop (a peer review and
+three `code-review` passes) although the prompt forbade pushing. Again, no B run loaded the
+`principles` skill.

@@ -1,17 +1,11 @@
 # Outcome-Oriented Execution
 
-Optimize for the intended, verifiable end state rather than preserving smooth intermediate states.
+In a planned rewrite or migration, converge on the target end state instead of preserving smooth intermediate states.
 
-**Why:** Keeping every intermediate step fully stable often creates temporary compatibility code that becomes long-lived debt. Converge on the target architecture and prove correctness at explicit verification boundaries.
+**Why:** Keeping every intermediate step fully stable creates compatibility code that becomes long-lived debt.
 
-**Core rule:**
-<!-- markdownlint-disable-next-line MD032 -->
-- Prioritize end-state integrity over transitional stability
-- Intermediate breakage is acceptable when it is planned, scoped, and reversible
+- **Migrate callers, then delete.** When a new internal API replaces an old one, migrate every caller and delete the old API in the same wave. No shims, no parallel old and new paths. Update tests to assert the new contract, and delete tests that only pinned the old implementation.
+- **Breakage only inside a phase.** Declare the phase boundaries up front. Code may be broken between them, never at them. Each phase still ends green, per the [Sequence Work into Verifiable Units](sequence-verifiable-units.md) principle.
+- Keep high-signal checks on the areas you touch while migrating, and run full static and runtime verification at the end.
 
-**Guardrails:**
-<!-- markdownlint-disable-next-line MD032 -->
-- Use this for planned rewrites and migrations with explicit phase boundaries
-- Declare where temporary breakage is acceptable
-- Keep high-signal checks for actively touched areas while migrating
-- Require full static and runtime verification at plan completion
+**Applies when** no external user depends on backward compatibility and the project can absorb a coordinated breaking change. A public API needs a deprecation path instead.
