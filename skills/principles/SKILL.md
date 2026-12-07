@@ -19,7 +19,7 @@ Other skills and playbooks name a principle as the `<name>` principle. Its file 
 
 - [Redesign from First Principles](redesign-from-first-principles.md). Integrating a new requirement into an existing design. Redesign as if it had been foundational from day one.
 - [Attack the Premise](attack-the-premise.md). Two or more fixes that share one premise have failed the same gate. Write the premise down and test it directly before you write another fix that assumes it.
-- [Subtract Before You Add](subtract-before-you-add.md). Changing a system, sizing a diff, or tempted to add an abstraction, layer, option, or guard. Bias to deletion: remove first, then make the smallest change that solves the problem.
+- [Subtract Before You Add](subtract-before-you-add.md). Changing a system, sizing a diff, or tempted to add an abstraction, layer, option, or guard. Bias to deletion: remove first, then make the smallest change by custom code left behind, not by edited call sites.
 - [Minimize Reader Load](minimize-reader-load.md). Reviewing or shaping code that's hard to trace. Count layers and hidden state, collapse one-caller wrappers, shrink mutable scope.
 - [Outcome-Oriented Execution](outcome-oriented-execution.md). Planned rewrites, migrations, or a new internal API replacing an old one. Migrate every caller and delete the old path in one wave, no compatibility shims; breakage only inside declared phases.
 - [Experience First](experience-first.md). Product, UX, or feature-scope tradeoffs. Choose user delight over implementation convenience.
