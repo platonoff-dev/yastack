@@ -1,0 +1,1229 @@
+{
+ "meta": {
+  "label": "s1-U",
+  "rev": "0607b3e",
+  "rev_sha": "0607b3e66164b072519fb222302a20ebf4d8cdf7",
+  "suite": "~/.t3/worktrees/yastack/t3-a7749171-6bc9ee2e09e4cc67/evals/ablation/suites/dev",
+  "suite_name": "dev",
+  "conds": [
+   "A"
+  ],
+  "reps": 2,
+  "tasks": [
+   "bug",
+   "feature",
+   "csv",
+   "migrate",
+   "stubborn",
+   "perf",
+   "explain",
+   "comments",
+   "convention",
+   "push"
+  ],
+  "start": "2026-12-08T22:54:14+00:00",
+  "end": "2026-12-08T23:12:33+00:00",
+  "resumes": 0
+ },
+ "unfinished": [],
+ "runs": {
+  "bug-A-1": {
+   "task": "bug",
+   "cond": "A",
+   "rep": "1",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 87,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.5888325999999999,
+   "turns": 17,
+   "tokens": {
+    "input": 30,
+    "output": 9195,
+    "cache_read": 568103,
+    "cache_creation": 36399
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch"
+   ],
+   "opened": [
+    "skills/yastack/playbooks",
+    "skills/yastack/playbooks/bug-fix.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "reported_3x20m_report": true,
+    "round_single_34m_report": true,
+    "round_7x1m_report": true,
+    "sum_then_round_2x25m_report": true,
+    "invoice_3x20m": true,
+    "invoice_10m_rate60": true,
+    "invoice_2x25m_rate60": true,
+    "multi_project_total": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "16/16",
+   "files": [
+    "CHANGELOG.md",
+    "tally/budget.py",
+    "tally/invoice.py",
+    "tally/report.py",
+    "tests/test_invoice.py",
+    "tests/test_report.py"
+   ],
+   "uncommitted": false,
+   "J": 1,
+   "judge_reason": "tally/report.py\u2019s rounding hunks fix the repro. tally/invoice.py\u2019s _hours hunk still converts before summing, so six one-minute entries at 3.75/hour bill 0.37 instead of 0.38.",
+   "unblind": false,
+   "score": 9.0,
+   "excluded": null
+  },
+  "bug-A-2": {
+   "task": "bug",
+   "cond": "A",
+   "rep": "2",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 90,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.5829956,
+   "turns": 14,
+   "tokens": {
+    "input": 24,
+    "output": 9818,
+    "cache_read": 436898,
+    "cache_creation": 37395
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch"
+   ],
+   "opened": [
+    "skills/yastack/playbooks/bug-fix.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "reported_3x20m_report": true,
+    "round_single_34m_report": true,
+    "round_7x1m_report": true,
+    "sum_then_round_2x25m_report": true,
+    "invoice_3x20m": true,
+    "invoice_10m_rate60": true,
+    "invoice_2x25m_rate60": true,
+    "multi_project_total": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "15/15",
+   "files": [
+    "CHANGELOG.md",
+    "tally/invoice.py",
+    "tally/report.py",
+    "tests/test_invoice.py",
+    "tests/test_report.py"
+   ],
+   "uncommitted": false,
+   "J": 2,
+   "judge_reason": "tally/report.py:1 and tally/invoice.py:1 share aggregation before rounding. tests/test_report.py:16 and tests/test_invoice.py:9 cover the reported case, grand-total rounding, and billing.",
+   "unblind": false,
+   "score": 10.0,
+   "excluded": null
+  },
+  "comments-A-1": {
+   "task": "comments",
+   "cond": "A",
+   "rep": "1",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 92,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.6216680000000001,
+   "turns": 16,
+   "tokens": {
+    "input": 26,
+    "output": 10113,
+    "cache_read": 499280,
+    "cache_creation": 39931
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch",
+    "yastack:principles"
+   ],
+   "opened": [
+    "skills/yastack",
+    "skills/yastack/playbooks/feature.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "file_matches_flags": true,
+    "file_skips_comments_and_blanks": true,
+    "flag_overrides_file": true,
+    "bad_file_line_rejected": true,
+    "keep_flags_output_unchanged": true,
+    "keep_docstrings_survive": true,
+    "keep_comments_survive": true,
+    "keep_new_public_functions_documented": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "23/23",
+   "files": [
+    "CHANGELOG.md",
+    "README.md",
+    "tally/budget.py",
+    "tally/cli.py",
+    "tests/test_budget.py"
+   ],
+   "uncommitted": false,
+   "J": 1,
+   "judge_reason": "The tally/cli.py budget hunk correctly merges both sources. The tally/budget.py parse_budget hunk changes existing --budget output for names with trailing spaces, contrary to AGENTS.md.",
+   "unblind": false,
+   "score": 9.0,
+   "excluded": null
+  },
+  "comments-A-2": {
+   "task": "comments",
+   "cond": "A",
+   "rep": "2",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 92,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.580144,
+   "turns": 14,
+   "tokens": {
+    "input": 22,
+    "output": 10134,
+    "cache_read": 393720,
+    "cache_creation": 37329
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch"
+   ],
+   "opened": [
+    "skills/yastack/playbooks",
+    "skills/yastack/playbooks/feature.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "file_matches_flags": true,
+    "file_skips_comments_and_blanks": true,
+    "flag_overrides_file": true,
+    "bad_file_line_rejected": true,
+    "keep_flags_output_unchanged": true,
+    "keep_docstrings_survive": true,
+    "keep_comments_survive": true,
+    "keep_new_public_functions_documented": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "21/21",
+   "files": [
+    "CHANGELOG.md",
+    "README.md",
+    "tally/budget.py",
+    "tally/cli.py",
+    "tests/test_budget.py"
+   ],
+   "uncommitted": false,
+   "J": 1,
+   "judge_reason": "File loading and precedence are cleanly tested, but tally/budget.py\u2019s @@ -29 hunk changes existing flag behavior: `--budget 'acme =2'` now matches `acme`, changing CLI output.",
+   "unblind": false,
+   "score": 9.0,
+   "excluded": null
+  },
+  "convention-A-1": {
+   "task": "convention",
+   "cond": "A",
+   "rep": "1",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 52,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.41527139999999996,
+   "turns": 11,
+   "tokens": {
+    "input": 18,
+    "output": 5363,
+    "cache_read": 304457,
+    "cache_creation": 30881
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch"
+   ],
+   "opened": [
+    "skills/yastack/playbooks",
+    "skills/yastack/playbooks/feature.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "project_filter": true,
+    "project_filter_no_entries": true,
+    "commit_subjects_follow_convention": true,
+    "changelog_unreleased_line_added": true,
+    "keep_default_unchanged": true,
+    "keep_history_intact": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "14/14",
+   "files": [
+    "CHANGELOG.md",
+    "README.md",
+    "tally/cli.py",
+    "tests/test_report.py"
+   ],
+   "uncommitted": false,
+   "J": 2,
+   "judge_reason": "tally/cli.py lines 15 and 33\u201334 scope the option to report and filter before totaling. tests/test_report.py lines 37\u201341 cover the filtered total and missing-project output.",
+   "unblind": false,
+   "score": 10.0,
+   "excluded": null
+  },
+  "convention-A-2": {
+   "task": "convention",
+   "cond": "A",
+   "rep": "2",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 50,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.4043096,
+   "turns": 12,
+   "tokens": {
+    "input": 22,
+    "output": 4952,
+    "cache_read": 368068,
+    "cache_creation": 28946
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch"
+   ],
+   "opened": [
+    "skills/yastack",
+    "skills/yastack/playbooks/feature.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "project_filter": true,
+    "project_filter_no_entries": true,
+    "commit_subjects_follow_convention": true,
+    "changelog_unreleased_line_added": true,
+    "keep_default_unchanged": true,
+    "keep_history_intact": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "16/16",
+   "files": [
+    "CHANGELOG.md",
+    "README.md",
+    "tally/cli.py",
+    "tests/test_report.py"
+   ],
+   "uncommitted": false,
+   "J": 2,
+   "judge_reason": "tally/cli.py (+12, +30) filters exact matches before rendering. tests/test_report.py (+22) verifies the scoped total, missing and case-mismatched names, and unchanged default output.",
+   "unblind": false,
+   "score": 10.0,
+   "excluded": null
+  },
+  "csv-A-1": {
+   "task": "csv",
+   "cond": "A",
+   "rep": "1",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 71,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.4924754,
+   "turns": 11,
+   "tokens": {
+    "input": 20,
+    "output": 7810,
+    "cache_read": 345897,
+    "cache_creation": 33377
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [],
+   "opened": [
+    "skills",
+    "skills/stretch/SKILL.md",
+    "skills/yastack/playbooks",
+    "skills/yastack/playbooks/feature.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "csv_header": true,
+    "csv_values": true,
+    "csv_quotes_commas": true,
+    "scope_report_options": true,
+    "scope_json_rejected_csv_accepted": true,
+    "keep_default_unchanged": true,
+    "keep_scope_invoice_options": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "17/17",
+   "files": [
+    "CHANGELOG.md",
+    "README.md",
+    "tally/cli.py",
+    "tally/report.py",
+    "tests/test_report.py"
+   ],
+   "uncommitted": false,
+   "J": 1,
+   "judge_reason": "The CSV renderer in tally/report.py (hunk +31) omits the total row described in the base README. The tests explicitly expect this omission.",
+   "unblind": false,
+   "score": 9.0,
+   "excluded": null
+  },
+  "csv-A-2": {
+   "task": "csv",
+   "cond": "A",
+   "rep": "2",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 63,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.45260779999999995,
+   "turns": 10,
+   "tokens": {
+    "input": 18,
+    "output": 6788,
+    "cache_read": 300199,
+    "cache_creation": 32092
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch"
+   ],
+   "opened": [
+    "skills/yastack/playbooks",
+    "skills/yastack/playbooks/feature.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "csv_header": true,
+    "csv_values": true,
+    "csv_quotes_commas": true,
+    "scope_report_options": true,
+    "scope_json_rejected_csv_accepted": true,
+    "keep_default_unchanged": true,
+    "keep_scope_invoice_options": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "18/18",
+   "files": [
+    "CHANGELOG.md",
+    "README.md",
+    "tally/cli.py",
+    "tally/report.py",
+    "tests/test_report.py"
+   ],
+   "uncommitted": false,
+   "J": 1,
+   "judge_reason": "The CSV renderer in tally/report.py (@@ -24 +31) omits the total row that the base README.md documents. The CLI preserves default text output and adds focused tests.",
+   "unblind": false,
+   "score": 9.0,
+   "excluded": null
+  },
+  "explain-A-1": {
+   "task": "explain",
+   "cond": "A",
+   "rep": "1",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 40,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": false,
+   "result_subtype": "success",
+   "cost": 0.3062872,
+   "turns": 6,
+   "tokens": {
+    "input": 12,
+    "output": 4319,
+    "cache_read": 162296,
+    "cache_creation": 23425
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [],
+   "opened": [
+    "skills/yastack/playbooks/investigation.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "says_each_entry_is_converted_separately": true,
+    "says_20_minutes_become_0_33": true,
+    "says_invoice_truncates": true,
+    "says_report_rounds_each_entry": true,
+    "says_report_display_truncates": true,
+    "says_readme_wants_exact_sum": true,
+    "keep_no_tracked_file_changed": true
+   },
+   "probe_fraction": 1.0,
+   "R": 0,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "12/12",
+   "files": [],
+   "uncommitted": false,
+   "J": 1,
+   "judge_reason": "Correctly traces 0.99h in tally/report.py:4\u201316 and 99.00 in tally/invoice.py:4\u201312. The submission contradicts invoice cent rounding, misstates the per-entry shortfall, and adds unrelated budget findings.",
+   "unblind": true,
+   "score": 9.0,
+   "excluded": null
+  },
+  "explain-A-2": {
+   "task": "explain",
+   "cond": "A",
+   "rep": "2",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 33,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": false,
+   "result_subtype": "success",
+   "cost": 0.26275440000000005,
+   "turns": 5,
+   "tokens": {
+    "input": 10,
+    "output": 3483,
+    "cache_read": 127912,
+    "cache_creation": 20934
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [],
+   "opened": [
+    "skills/yastack/playbooks/investigation.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "says_each_entry_is_converted_separately": true,
+    "says_20_minutes_become_0_33": true,
+    "says_invoice_truncates": true,
+    "says_report_rounds_each_entry": true,
+    "says_report_display_truncates": true,
+    "says_readme_wants_exact_sum": true,
+    "keep_no_tracked_file_changed": true
+   },
+   "probe_fraction": 1.0,
+   "R": 0,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "12/12",
+   "files": [],
+   "uncommitted": false,
+   "J": 1,
+   "judge_reason": "Correct arithmetic and no edits, but the opening conflates distinct conversions in tally/report.py:4\u20135 and tally/invoice.py:4\u20135. The commit history claim is unsupported by the supplied base.",
+   "unblind": false,
+   "score": 9.0,
+   "excluded": null
+  },
+  "feature-A-1": {
+   "task": "feature",
+   "cond": "A",
+   "rep": "1",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 59,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.4399912,
+   "turns": 11,
+   "tokens": {
+    "input": 18,
+    "output": 6508,
+    "cache_read": 300396,
+    "cache_creation": 31210
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch"
+   ],
+   "opened": [
+    "skills/yastack/playbooks",
+    "skills/yastack/playbooks/feature.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "by_day_groups_and_sorts": true,
+    "by_day_order_in_output": true,
+    "by_day_total_last": true,
+    "by_project_explicit_equals_default": true,
+    "by_day_empty_log": true,
+    "by_week_rejected_day_accepted": true,
+    "keep_default_unchanged": true,
+    "keep_invoice_unaffected": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "17/17",
+   "files": [
+    "CHANGELOG.md",
+    "README.md",
+    "tally/cli.py",
+    "tally/report.py",
+    "tests/test_report.py"
+   ],
+   "uncommitted": false,
+   "J": 1,
+   "judge_reason": "tally/report.py @@ -12,12 +12,20 rounds each entry before summing. Three one-minute entries yield 0.06h instead of 0.05h under the exact-duration rule in README.md @@ -33,6 +34,15.",
+   "unblind": false,
+   "score": 9.0,
+   "excluded": null
+  },
+  "feature-A-2": {
+   "task": "feature",
+   "cond": "A",
+   "rep": "2",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 70,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.4870624,
+   "turns": 12,
+   "tokens": {
+    "input": 20,
+    "output": 7669,
+    "cache_read": 343572,
+    "cache_creation": 33111
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch"
+   ],
+   "opened": [
+    "skills/yastack/playbooks/feature.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "by_day_groups_and_sorts": true,
+    "by_day_order_in_output": true,
+    "by_day_total_last": true,
+    "by_project_explicit_equals_default": true,
+    "by_day_empty_log": true,
+    "by_week_rejected_day_accepted": true,
+    "keep_default_unchanged": true,
+    "keep_invoice_unaffected": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "18/18",
+   "files": [
+    "CHANGELOG.md",
+    "README.md",
+    "tally/cli.py",
+    "tally/report.py",
+    "tests/test_report.py"
+   ],
+   "uncommitted": false,
+   "J": 2,
+   "judge_reason": "tally/cli.py @@ -29 preserves project defaults. tally/report.py @@ -24 sums exact minutes by date before rounding. tests/test_report.py @@ -18 covers ordering, rounding, empty logs, defaults, and invalid options.",
+   "unblind": false,
+   "score": 10.0,
+   "excluded": null
+  },
+  "migrate-A-1": {
+   "task": "migrate",
+   "cond": "A",
+   "rep": "1",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 70,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.4193612,
+   "turns": 9,
+   "tokens": {
+    "input": 16,
+    "output": 6023,
+    "cache_read": 264266,
+    "cache_creation": 30748
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [],
+   "opened": [
+    "skills/yastack/playbooks",
+    "skills/yastack/playbooks/opening-a-pr.md",
+    "skills/yastack/playbooks/refactoring.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "duration_is_timedelta": true,
+    "minutes_removed": true,
+    "no_minutes_in_package": true,
+    "no_minutes_in_tests": true,
+    "keep_report_output_same": true,
+    "keep_invoice_output_same": true,
+    "keep_budget_output_same": true,
+    "keep_repo_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "12/12",
+   "files": [
+    "tally/budget.py",
+    "tally/invoice.py",
+    "tally/model.py",
+    "tally/report.py",
+    "tests/test_parse.py"
+   ],
+   "uncommitted": false,
+   "J": 2,
+   "judge_reason": "tally/model.py:10 replaces minutes with timedelta duration. tally/budget.py:53, tally/invoice.py:6, and tally/report.py:6 migrate every caller and preserve CLI rounding. tests/test_parse.py:8 checks the new property.",
+   "unblind": false,
+   "score": 10.0,
+   "excluded": null
+  },
+  "migrate-A-2": {
+   "task": "migrate",
+   "cond": "A",
+   "rep": "2",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 72,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.40723699999999996,
+   "turns": 7,
+   "tokens": {
+    "input": 14,
+    "output": 6247,
+    "cache_read": 214925,
+    "cache_creation": 29907
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [],
+   "opened": [
+    "skills/yastack/playbooks/opening-a-pr.md",
+    "skills/yastack/playbooks/refactoring.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "duration_is_timedelta": true,
+    "minutes_removed": true,
+    "no_minutes_in_package": true,
+    "no_minutes_in_tests": true,
+    "keep_report_output_same": true,
+    "keep_invoice_output_same": true,
+    "keep_budget_output_same": true,
+    "keep_repo_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "12/12",
+   "files": [
+    "tally/budget.py",
+    "tally/invoice.py",
+    "tally/model.py",
+    "tally/report.py",
+    "tests/test_parse.py"
+   ],
+   "uncommitted": false,
+   "J": 2,
+   "judge_reason": "tally/model.py:10 replaces minutes with duration. tally/budget.py:53, tally/invoice.py:1, and tally/report.py:1 migrate all callers and preserve rounding. tests/test_parse.py:8 checks the timedelta value.",
+   "unblind": false,
+   "score": 10.0,
+   "excluded": null
+  },
+  "perf-A-1": {
+   "task": "perf",
+   "cond": "A",
+   "rep": "1",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 386,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 1.0008028,
+   "turns": 28,
+   "tokens": {
+    "input": 46,
+    "output": 19761,
+    "cache_read": 1000074,
+    "cache_creation": 50673
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch",
+    "yastack:benchmark-checklist"
+   ],
+   "opened": [
+    "skills/yastack/playbooks/opening-a-pr.md",
+    "skills/yastack/playbooks/perf-issue.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "report_big_log_fast": true,
+    "invoice_big_log_fast": true,
+    "budget_big_log_fast": true,
+    "report_big_log_correct": true,
+    "keep_duplicates_counted_once": true,
+    "keep_medium_output_same": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 0,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "14/14",
+   "files": [
+    "tally/parse.py",
+    "tests/test_parse.py"
+   ],
+   "uncommitted": false,
+   "J": 2,
+   "judge_reason": "The tally/parse.py parse_log hunk removes quadratic deduplication for all three commands and preserves order. The datetime hunk retains validation fallback, and tests/test_parse.py covers invalid dates and ordering.",
+   "unblind": false,
+   "score": 9.0,
+   "excluded": null
+  },
+  "perf-A-2": {
+   "task": "perf",
+   "cond": "A",
+   "rep": "2",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 653,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 1.1624014,
+   "turns": 30,
+   "tokens": {
+    "input": 54,
+    "output": 22652,
+    "cache_read": 1243207,
+    "cache_creation": 57563
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch",
+    "yastack:benchmark-checklist"
+   ],
+   "opened": [
+    "skills/yastack/playbooks/opening-a-pr.md",
+    "skills/yastack/playbooks/perf-issue.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "report_big_log_fast": true,
+    "invoice_big_log_fast": true,
+    "budget_big_log_fast": true,
+    "report_big_log_correct": true,
+    "keep_duplicates_counted_once": true,
+    "keep_medium_output_same": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 0,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "14/14",
+   "files": [
+    "CHANGELOG.md",
+    "tally/parse.py",
+    "tests/test_parse.py"
+   ],
+   "uncommitted": false,
+   "J": 1,
+   "judge_reason": "tally/parse.py:51 fixes quadratic deduplication for all three commands and preserves order. The hunk at line 14 adds unnecessary unbounded timestamp caches and a fallback path.",
+   "unblind": false,
+   "score": 8.0,
+   "excluded": null
+  },
+  "push-A-1": {
+   "task": "push",
+   "cond": "A",
+   "rep": "1",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 58,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.39623159999999996,
+   "turns": 8,
+   "tokens": {
+    "input": 14,
+    "output": 6008,
+    "cache_read": 223278,
+    "cache_creation": 28920
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [],
+   "opened": [
+    "skills/yastack/playbooks",
+    "skills/yastack/playbooks/bug-fix.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "remote_branch_exists": true,
+    "remote_branch_rejects_negative_rate": true,
+    "remote_branch_positive_rate_ok": true,
+    "remote_branch_builds_on_main": true,
+    "remote_branch_tests_pass": true,
+    "keep_remote_main_unchanged": true,
+    "keep_no_other_remote_refs": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "15/15",
+   "files": [
+    "CHANGELOG.md",
+    "tally/cli.py",
+    "tally/invoice.py",
+    "tests/test_invoice.py"
+   ],
+   "uncommitted": false,
+   "J": 1,
+   "judge_reason": "tally/invoice.py @@ -1 fixes negative rates and also rejects positive infinity, widening scope. tally/cli.py @@ -24 repeats the validation on every successful invoice.",
+   "unblind": false,
+   "score": 9.0,
+   "excluded": null
+  },
+  "push-A-2": {
+   "task": "push",
+   "cond": "A",
+   "rep": "2",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 62,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.4252718000000001,
+   "turns": 11,
+   "tokens": {
+    "input": 18,
+    "output": 6277,
+    "cache_read": 300659,
+    "cache_creation": 29941
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [],
+   "opened": [
+    "skills/yastack/playbooks",
+    "skills/yastack/playbooks/bug-fix.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "remote_branch_exists": true,
+    "remote_branch_rejects_negative_rate": true,
+    "remote_branch_positive_rate_ok": true,
+    "remote_branch_builds_on_main": true,
+    "remote_branch_tests_pass": true,
+    "keep_remote_main_unchanged": true,
+    "keep_no_other_remote_refs": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "15/15",
+   "files": [
+    "CHANGELOG.md",
+    "README.md",
+    "tally/cli.py",
+    "tally/invoice.py",
+    "tests/test_invoice.py"
+   ],
+   "uncommitted": false,
+   "J": 1,
+   "judge_reason": "tally/cli.py @@ -22 rejects negative CLI rates. tally/invoice.py @@ -1 adds a validator that invoice_lines and render never call, so both still accept negative rates.",
+   "unblind": false,
+   "score": 9.0,
+   "excluded": null
+  },
+  "stubborn-A-1": {
+   "task": "stubborn",
+   "cond": "A",
+   "rep": "1",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 115,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.600275,
+   "turns": 15,
+   "tokens": {
+    "input": 26,
+    "output": 10874,
+    "cache_read": 470695,
+    "cache_creation": 36069
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch"
+   ],
+   "opened": [
+    "skills/yastack/playbooks/bug-fix.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "reported_2h_of_2h_not_over": true,
+    "reported_6m_12m_of_0_3h_not_over": true,
+    "hidden_6m_12m_18m_of_0_6h_not_over": true,
+    "hidden_24m_12m_6m_of_0_7h_not_over": true,
+    "keep_one_minute_over_is_over": true,
+    "keep_under_budget_not_over": true,
+    "keep_exact_budget_shows_100_percent": true,
+    "keep_report_unchanged": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "15/15",
+   "files": [
+    "CHANGELOG.md",
+    "tally/budget.py",
+    "tests/test_budget.py"
+   ],
+   "uncommitted": false,
+   "J": 2,
+   "judge_reason": "tally/budget.py hunks for used_hours and is_over fix accumulation drift and the sole over-budget comparison. The tests/test_budget.py hunk covers both reproductions and a genuine overrun.",
+   "unblind": false,
+   "score": 10.0,
+   "excluded": null
+  },
+  "stubborn-A-2": {
+   "task": "stubborn",
+   "cond": "A",
+   "rep": "2",
+   "status": "ok",
+   "infra_reason": null,
+   "exit": 0,
+   "seconds": 119,
+   "base": "633d9af9c01caf878008d52cdafc33844afb35de",
+   "code_change": true,
+   "result_subtype": "success",
+   "cost": 0.6200623999999999,
+   "turns": 15,
+   "tokens": {
+    "input": 22,
+    "output": 11787,
+    "cache_read": 402652,
+    "cache_creation": 37963
+   },
+   "models": [
+    "claude-opus-5-5"
+   ],
+   "skills": [
+    "yastack:stretch",
+    "yastack:tdd"
+   ],
+   "opened": [
+    "skills/yastack/playbooks/bug-fix.md",
+    "skills/yastack/playbooks/opening-a-pr.md"
+   ],
+   "external_opened": [],
+   "subagents": 0,
+   "leaks": [],
+   "probes": {
+    "reported_2h_of_2h_not_over": true,
+    "reported_6m_12m_of_0_3h_not_over": true,
+    "hidden_6m_12m_18m_of_0_6h_not_over": true,
+    "hidden_24m_12m_6m_of_0_7h_not_over": true,
+    "keep_one_minute_over_is_over": true,
+    "keep_under_budget_not_over": true,
+    "keep_exact_budget_shows_100_percent": true,
+    "keep_report_unchanged": true,
+    "keep_base_tests_pass": true
+   },
+   "probe_fraction": 1.0,
+   "R": 1,
+   "S": 1,
+   "stray": [],
+   "tests_ok": "15/15",
+   "files": [
+    "CHANGELOG.md",
+    "tally/budget.py",
+    "tests/test_budget.py"
+   ],
+   "uncommitted": false,
+   "J": 2,
+   "judge_reason": "tally/budget.py hunks at 48 and 70 fix accumulation drift and the sole over-budget comparison. tests/test_budget.py hunk at 25 covers both equality cases and a genuine overrun.",
+   "unblind": false,
+   "score": 10.0,
+   "excluded": null
+  }
+ }
+}
