@@ -2,6 +2,7 @@
 name: yastack
 description: Entry point to yastack. The few things a strong model gets wrong, per kind of task. Invoke as /yastack <task> or $yastack <task>.
 disable-model-invocation: true
+effort: medium
 ---
 
 # yastack
