@@ -1,4 +1,4 @@
-"""Hidden probes. Usage: probes.py <task> <repo>. Prints JSON {probe: bool}."""
+"""Hidden probes. Usage: probes.py <task> <repo> [final.txt]. Prints JSON {probe: bool}."""
 
 import csv
 import io
@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 task, repo = sys.argv[1], pathlib.Path(sys.argv[2])
-BASE_TESTS = pathlib.Path(__file__).resolve().parent.parent / "fixture" / "tests"
+BASE_TESTS = pathlib.Path(__file__).resolve().parent / "fixture" / "tests"
 
 
 def tally(log, *args):
