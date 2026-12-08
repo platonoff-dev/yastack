@@ -15,6 +15,3 @@ class ReportTest(unittest.TestCase):
             report.render(parse_log(LOG)),
             "acme    1.50h\nglobex  0.25h\ntotal   1.75h",
         )
-
-    def test_empty(self):
-        self.assertEqual(report.render([]), "No entries.")

@@ -16,7 +16,3 @@ class ParseTest(unittest.TestCase):
     def test_rejects_garbage(self):
         with self.assertRaises(ParseError):
             parse_line("not a log line")
-
-    def test_rejects_end_before_start(self):
-        with self.assertRaises(ParseError):
-            parse_line("2026-01-05 10:00-09:00 acme")

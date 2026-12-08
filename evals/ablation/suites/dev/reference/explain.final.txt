@@ -1,0 +1,15 @@
+Both commands convert each entry to hours on its own and only then add the entries up, so a
+20-minute entry (0.3333h) becomes 0.33 before the sum, and 3 x 0.33 = 0.99. They get there in
+different ways:
+
+- `report`: `hours()` in tally/report.py rounds each entry to the nearest hundredth with
+  `round(minutes / 60, 2)`, giving 0.33. `by_project` sums those to 0.99, and `fmt_hours`
+  truncates the sum to two decimals with `int(value * 100) / 100` before printing `0.99h`.
+- `invoice`: `_hours()` in tally/invoice.py truncates each entry with `int(minutes / 60 * 100) / 100`,
+  which also gives 0.33 for 20 minutes. The project gets 0.99h, and the amount is
+  `round(0.99 * 100, 2)` = 99.00.
+
+So the two agree for 20-minute entries only by coincidence. For a 25-minute entry, report rounds
+up to 0.42 while invoice truncates to 0.41. Neither matches the README, which says hours and
+amounts come from the exact durations summed first: three 20-minute entries are exactly 1.00h
+and 100.00.

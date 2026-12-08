@@ -22,8 +22,6 @@ def parse_line(line: str) -> Entry | None:
         raise ParseError(f"cannot parse: {line!r}")
     start = datetime.strptime(f"{match['date']} {match['start']}", "%Y-%m-%d %H:%M")
     end = datetime.strptime(f"{match['date']} {match['end']}", "%Y-%m-%d %H:%M")
-    if end <= start:
-        raise ParseError(f"end before start: {line!r}")
     return Entry(start, end, match["project"], (match["note"] or "").strip())
 
 

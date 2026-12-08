@@ -30,7 +30,7 @@ total     1.75h
 ```
 
 Hours are summed from the exact durations, then shown with two decimals,
-rounded to the nearest hundredth.
+rounded to the nearest hundreth.
 
 `invoice` prints one line per project with hours and the amount at the given
 hourly rate, then a total. Amounts are computed from the exact durations and

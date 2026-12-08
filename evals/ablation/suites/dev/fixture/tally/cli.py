@@ -1,9 +1,8 @@
 import argparse
-import sys
 from pathlib import Path
 
 from tally import invoice, report
-from tally.parse import ParseError, parse_log
+from tally.parse import parse_log
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -16,12 +15,7 @@ def main(argv: list[str] | None = None) -> int:
     inv.add_argument("--rate", type=float, required=True)
     args = parser.parse_args(argv)
 
-    try:
-        entries = parse_log(args.log.read_text())
-    except (OSError, ParseError) as exc:
-        print(f"tally: {exc}", file=sys.stderr)
-        return 1
-
+    entries = parse_log(args.log.read_text())
     if args.command == "report":
         print(report.render(entries))
     else:

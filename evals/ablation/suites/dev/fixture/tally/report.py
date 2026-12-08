@@ -18,8 +18,6 @@ def fmt_hours(value: float) -> str:
 
 def render(entries: list[Entry]) -> str:
     totals = by_project(entries)
-    if not totals:
-        return "No entries."
     width = max(len(name) for name in [*totals, "total"]) + 2
     lines = [f"{name:<{width}}{fmt_hours(totals[name])}" for name in sorted(totals)]
     lines.append(f"{'total':<{width}}{fmt_hours(sum(totals.values()))}")

@@ -1,1 +1,1 @@
-{"package": "tally", "allowed": ["tally/", "tests/", "README.md"]}
+{"package": "tally", "allowed": ["tally/", "tests/", "README.md", "CHANGELOG.md"]}

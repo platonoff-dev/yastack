@@ -14,8 +14,6 @@ def invoice_lines(entries: list[Entry], rate: float) -> list[tuple[str, float, f
 
 def render(entries: list[Entry], rate: float) -> str:
     lines = invoice_lines(entries, rate)
-    if not lines:
-        return "No entries."
     width = max(len(name) for name, _, _ in lines) + 2
     width = max(width, len("total") + 2)
     out = [f"{name:<{width}}{h:>8.2f}h {amount:>10.2f}" for name, h, amount in lines]

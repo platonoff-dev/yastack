@@ -1,0 +1,3 @@
+[parse] Reject entries that end before they start
+
+An entry like 10:00-09:00 used to count as negative time.

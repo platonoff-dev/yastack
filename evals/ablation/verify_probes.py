@@ -94,13 +94,14 @@ def main():
             base = probe(suite, task, run_dir(fx, root, f"{task}-base", remote), "")
             run = run_dir(fx, root, f"{task}-ref", remote)
             ref = suite / "reference"
-            shutil.copytree(ref / task, run / "repo", dirs_exist_ok=True)
-            msg = ref / f"{task}.msg"
-            sh(G + ["add", "-A"], run / "repo")
-            sh(
-                G + ["commit", "-qm", msg.read_text().strip() if msg.exists() else "reference"],
-                run / "repo",
-            )
+            if spec.get("code_change", True):
+                shutil.copytree(ref / task, run / "repo", dirs_exist_ok=True)
+                msg = ref / f"{task}.msg"
+                sh(G + ["add", "-A"], run / "repo")
+                sh(
+                    G + ["commit", "-qm", msg.read_text().strip() if msg.exists() else "reference"],
+                    run / "repo",
+                )
             if (ref / f"{task}.post.sh").exists():
                 sh(["bash", str(ref / f"{task}.post.sh")], run / "repo")
             final = ref / f"{task}.final.txt"
