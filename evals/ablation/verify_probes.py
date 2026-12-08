@@ -21,6 +21,7 @@ A task with "remote": true gets a bare clone at <run>/remote.git as `origin`; pr
 """
 
 import json
+import os
 import pathlib
 import shutil
 import subprocess
@@ -40,9 +41,16 @@ def base_repo(suite, root):
     shutil.copytree(suite / "fixture", fx, ignore=shutil.ignore_patterns("__pycache__"))
     sh(["git", "init", "-q", "-b", "main"], fx)
     sh(G + ["add", "-A"], fx)
-    sh(G + ["commit", "-qm", "tally: initial import"], fx)
+    sh(G + ["commit", "-qm", "initial import"], fx)
     if (suite / "setup.sh").exists():
-        sh(["bash", str(suite / "setup.sh")], fx)
+        ident = {
+            f"GIT_{r}_{k}": v
+            for r in ("AUTHOR", "COMMITTER")
+            for k, v in (("NAME", "dev"), ("EMAIL", "dev@example.invalid"))
+        }
+        subprocess.run(
+            ["bash", str(suite / "setup.sh")], cwd=fx, check=True, env=dict(os.environ, **ident)
+        )
     return fx
 
 

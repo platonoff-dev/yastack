@@ -15,13 +15,80 @@ before you run.
 
 ## Run
 
+A suite is a directory under `suites/` with a `fixture/`, `tasks.json`, hidden `probes.py`,
+`suite.json`, and `reference/` solutions. `verify_probes.py` holds the suite contract and checks
+that every goal probe fails on the base and passes on the reference. Run it after you change a
+suite.
+
 ```bash
-evals/ablation/ablate.sh [rev] [reps]    # default HEAD, 3 replicates; WORK=/tmp/yastack-ablation
-python3 evals/ablation/usage.py .        # which skills real local sessions actually opened
+python3 evals/ablation/verify_probes.py evals/ablation/suites/dev
 ```
 
-It needs `claude` and a logged-in `codex` (the judge). A full run is 18 sessions. It took under 10
-minutes and about $8 at the API prices Claude Code reports.
+Conditions differ only in the plugin and the effort level. Model `opus`, permission mode `auto`,
+`--max-budget-usd 25`, a 50 minute timeout, and a clean environment are the same in all of them.
+
+- **A** is the stack at `rev` (`skills/` from `git archive`), invoked as `/yastack <task>`, effort
+  `high`.
+- **C** has no skills, with a plain prompt, effort `high`.
+- **X** has no skills, with a plain prompt, effort `xhigh`.
+
+`WORK` is required and holds one batch: the fixture repo, plugin variants, one directory per run,
+`meta.json`, and `results.json`. Put it on disk, never under `/tmp` (a small tmpfs), and give each
+batch its own directory, for example `~/dev/personal/yastack-overnight/work/<name>`.
+
+```bash
+WORK=~/dev/personal/yastack-overnight/work/main-1 evals/ablation/ablate.sh [rev] [reps]
+```
+
+| Variable | Default | Meaning |
+| --- | --- | --- |
+| `WORK` | required | Batch directory, not under `/tmp`. |
+| `SUITE` | `suites/dev` | Suite directory, relative to `evals/ablation` or absolute. |
+| `TASKS` | every task in the suite | Space-separated task names. |
+| `CONDS` | `A C X` | Space-separated conditions. |
+| `JOBS` | `6` | Sessions in parallel. |
+| `LABEL` | basename of `WORK` | Name for the batch in `compare.py` output. |
+| `RESUME` | unset | `1` keeps `WORK` and reruns only runs that are missing, unfinished, or `infra_error`. |
+
+A run is `infra_error` when the session hit a usage or rate limit, an overloaded or auth error, wrote
+an empty transcript, or exited nonzero with no result event (a 50 minute timeout counts here).
+Grading excludes it, and `RESUME=1` with the same `rev` reruns it. After a rate-limit stop, wait and
+rerun the same command with `RESUME=1`.
+
+At the end `ablate.sh` runs `grade.py WORK`, which grades each run, judges it with Codex, and writes
+`WORK/results.json`. Each run directory keeps `transcript.jsonl`, `final.txt`, `grade.json`, and
+`judge.json`. A judge verdict is cached, so you can rerun `grade.py WORK` at no Codex cost. Delete
+a run's `judge.json` to judge it again. Runs that leak yastack text into C or X, or that the judge
+could not score, are excluded and counted.
+
+Score per run, out of 10: probes (6), a regression test that fails on the base (1), no stray files
+(1), and the judge (2). A task with `"code_change": false` has no regression point, so probes are
+worth 7. The judge sees one run at a time with the task, the base source, and a reference
+solution, so scores from different batches are comparable.
+
+Compare batches with `compare.py`. Each side is `WORK[+WORK...][:COND]`, with `A` as the default
+condition. `+` pools batches of the same revision. The first side is the reference.
+
+```bash
+W=~/dev/personal/yastack-overnight/work
+evals/ablation/compare.py $W/main-1:A $W/main-1:C $W/main-1:X     # one batch, A against C and X
+evals/ablation/compare.py $W/main-1+$W/main-2 $W/cand-1           # main (pooled) against a candidate
+evals/ablation/compare.py --json $W/main-1 $W/cand-1              # machine-readable
+```
+
+For each candidate it reports `dS`, the mean over shared tasks of the score difference, and the
+cost ratio, a geometric mean of the task cost ratios, each with a 90% bootstrap CI. The verdict is
+REGRESS if a task median drops by 1.0 or more or the `dS` CI low end is below -0.5. Otherwise it is
+BETTER if the `dS` CI low end is above 0 and CHEAPER if the cost-ratio CI high end is below 1.0.
+Anything else is NEUTRAL.
+
+`usage.py` counts which skills real local sessions opened:
+
+```bash
+python3 evals/ablation/usage.py .
+```
+
+It needs `claude` and a logged-in `codex` (the judge).
 
 ## Results, 2026-12-04, yastack `a1afde1`
 
