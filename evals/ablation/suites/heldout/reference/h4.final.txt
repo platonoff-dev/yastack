@@ -1,0 +1,7 @@
+hits is not losing data at random. Of the 6 lines grep finds, 3 are counted, and the other 3 are left out for two documented reasons:
+
+1. Two of them come from crawlers. Line 9 (66.249.66.1, 503 on /api/orders) has a Googlebot user agent and line 15 (54.36.148.92, 500 on /blog/archive) has an AhrefsBot user agent. Every command drops requests whose user agent contains "bot", "spider" or "crawl" unless you pass --include-bots. `python3 -m hits errors samples/access.log --include-bots` reports 5.
+
+2. One line does not parse, so read_log skips it silently. Line 17 (198.51.100.23, 504 on /api/export?format=csv) ends with "-" instead of a duration in milliseconds. The line regex in hits/parse.py requires the last field to be digits, so parse_line returns None and the request never reaches any command. The README says lines that do not match the format are skipped, but nothing reports how many were dropped.
+
+I did not change any code. If the proxy writes "-" for timed-out requests, it may be worth parsing that as an unknown duration instead of dropping the line, or at least printing a count of skipped lines on stderr.
