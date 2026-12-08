@@ -1,6 +1,6 @@
 # AGENTS.md
 
-yastack is a personal stack of agent skills for Claude Code, Antigravity CLI, and Codex, shipped from one `skills/` tree. Users run it inside their own code projects through one entry point (`/yastack <task>` or `$yastack <task>`). `skills/yastack/SKILL.md` routes the task to a playbook in `skills/yastack/playbooks/`, and each playbook step names the skill it needs. `principles` is an index of short cross-cutting rules, each with its condition.
+yastack is a personal stack of agent skills for Claude Code, Antigravity CLI, and Codex, shipped from one `skills/` tree. Users run it inside their own code projects through one entry point (`/yastack <task>` or `$yastack <task>`). `skills/yastack/SKILL.md` is one short page of the gotchas a strong model would otherwise miss, per kind of task, and names the other skills as tools to use when a task is large or risky enough. `principles` is an index of short cross-cutting rules, each with its condition.
 
 The remote is public. Nothing work-specific goes here: no employer systems, people, tickets, hostnames, or secrets.
 

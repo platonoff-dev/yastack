@@ -6,7 +6,7 @@
     {
       "name": "yastack",
       "source": "./",
-      "description": "A personal stack of agent skills for Claude Code, Antigravity CLI, and Codex. Invoke yastack with a task and it routes to a playbook and the skills that playbook names."
+      "description": "A personal stack of agent skills for Claude Code, Antigravity CLI, and Codex. Invoke yastack with a task and it applies one page of goals, done criteria, and gotchas for that kind of task."
     }
   ]
 }

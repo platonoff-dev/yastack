@@ -4,8 +4,8 @@ Yes, yet another stack of AI skills. A personal skill stack that runs across **C
 
 Two ideas taken from [pstack](https://github.com/cursor/plugins/tree/main/pstack):
 
-- **One entry point.** Invoke `yastack` with a task (`/yastack <task>` in Claude Code and Antigravity, `$yastack <task>` in Codex). It matches the task to a playbook and loads only the skills that playbook's steps name.
-- **Explicit routing.** `yastack` matches the task to a playbook, and each step names the skill it needs. The agent and its subagents load each skill through their harness's skill loader. Only the entry point and `ambition-audit` disable automatic model invocation (`disable-model-invocation: true` in `SKILL.md` and `policy.allow_implicit_invocation: false` in `agents/openai.yaml`). `principles` is an index of short cross-cutting rules that the model may load for any task.
+- **One entry point.** Invoke `yastack` with a task (`/yastack <task>` in Claude Code and Antigravity, `$yastack <task>` in Codex). It is one short page of the gotchas a strong model would otherwise miss (the main one: fix the whole class of a bug, not only the reported instance). The ablation eval (`evals/ablation/`) is why it is short: longer process scored the same at three times the cost.
+- **Skills as tools, not steps.** The page names the other skills as tools for large or risky tasks, and never makes one mandatory. The agent and its subagents load each skill through their harness's skill loader. Only the entry point and `ambition-audit` disable automatic model invocation (`disable-model-invocation: true` in `SKILL.md` and `policy.allow_implicit_invocation: false` in `agents/openai.yaml`). `principles` is an index of short cross-cutting rules that the model may load for any task.
 
 Everything else grows from real use, one observed failure at a time.
 
@@ -97,8 +97,8 @@ codex plugin add yastack@yastack
 
 ## Layout
 
-- `skills/yastack/`: the entry point, with its playbooks in `playbooks/`.
-- `skills/<name>/`: routed skills (shared across all three providers).
+- `skills/yastack/`: the entry point, one page.
+- `skills/<name>/`: skills the entry point offers or the user invokes (shared across all three providers).
 - `.claude-plugin/`: Claude Code plugin manifest and marketplace.
 - `.antigravity-plugin/`: Antigravity CLI plugin manifest.
 - `.codex-plugin/` and `.agents/plugins/marketplace.json`: Codex plugin manifest and marketplace.

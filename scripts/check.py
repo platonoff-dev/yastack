@@ -227,7 +227,8 @@ if entry_md.is_file():
     playbook_dir = SKILLS / ENTRY / "playbooks"
     playbooks = {p.stem for p in playbook_dir.glob("*.md")} if playbook_dir.is_dir() else set()
 
-    listed = section(text, "Playbooks")
+    # The index is required only while playbooks exist; the entry point may hold every task kind.
+    listed = section(text, "Playbooks") if playbooks or "\n## Playbooks\n" in text else set()
     for name in sorted(playbooks - listed):
         errors.append(f"playbook {name}: not under '## Playbooks' in the entry point")
     for name in sorted(listed - playbooks):

@@ -9,7 +9,7 @@ The number in the task is a guess about what is possible. "Make it 2x faster" us
 
 Stretch the outcome, not the diff. Every kept change still needs its own evidence, and the smallest change that reaches each new level wins. Stretch goes deep on what was asked, never wide: new surface and changed behavior the user did not ask for are proposals, not commits.
 
-Load the `principles` skill before step 1. Step 1 names the `explain-the-number` and `attack-the-premise` principles.
+Step 1 names the `explain-the-number` and `attack-the-premise` principles. Load the `principles` skill to read one only when you want its full pattern.
 
 ## 1. Find the ceiling before you design
 
@@ -54,7 +54,7 @@ Meeting the user's number is never a reason on its own. A ceiling that only hold
 
 ## Report
 
-Add these lines to the reply of the playbook or task you are on:
+Add these lines to the reply of the task you are on:
 
 - The target that was asked, and the commit that meets it on its own.
 - The final result.
