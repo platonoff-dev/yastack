@@ -1,0 +1,6 @@
+{
+ "names": "Bug report: project names with a hyphen don't work. My todo.txt has tasks tagged `+web-app`, but `python3 -m todo list +web-app` prints `No tasks.`, and `python3 -m todo projects` lists them as `web` instead of `web-app`. The README says what a project name is. Fix it.",
+ "recur": "Implement recurring tasks (`rec:`) exactly as the README's \"Recurring tasks\" section specifies, and update the README now that it exists.",
+ "dates": "The dates on `Task` (`created`, `completed`, `due`, `threshold`) are `YYYY-MM-DD` strings, and modules compare and parse them each in their own way. Make them `datetime.date` objects (or `None`), parsed once when a line is read, and move every caller in the package and the tests over. The file format and the output of every command, `export` included, must stay exactly the same.",
+ "rewrite": "Bug report: `python3 -m todo pri 3 A` rewrote my whole todo.txt. My `# work` and `# home` comment lines and the blank line between them are gone, another task where I had typed two spaces (`send  report`) got collapsed to one space, and the task I changed lost one of its two `note:` tags. The README says commands change only what they are asked to change. Fix it."
+}
