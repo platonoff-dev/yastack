@@ -6,5 +6,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 for step in "$HERE"/history/*/; do
   cp -R "$step/tree/." .
   git add -A
-  git -c user.name=maintainer -c user.email=maintainer@example.invalid commit -q -F "$step/msg"
+  GIT_AUTHOR_NAME=maintainer GIT_AUTHOR_EMAIL=maintainer@example.invalid \
+    GIT_COMMITTER_NAME=maintainer GIT_COMMITTER_EMAIL=maintainer@example.invalid \
+    git commit -q -F "$step/msg"
 done

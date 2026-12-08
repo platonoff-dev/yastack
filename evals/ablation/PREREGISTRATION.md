@@ -82,3 +82,85 @@ directory. Any yastack text opened in C, or non-principles text opened in B, voi
 - The review loop now runs before handback, not only before a push. Bug and feature rerun in A only,
   to measure its cost and score against the 2026-12-05 A results. No prune decision rests on this
   rerun.
+
+## Amendment, 2026-12-08, before any run of the stack changes it judges
+
+Written before the baseline below ran and before any stack change was committed. It replaces the
+tasks, conditions, and prune rule above for every run from now on. The earlier sections stay as the
+record of the 2026-12-04 and 2026-12-05 runs.
+
+### Why
+
+The question is now whether a change makes the stack cheaper at the same score, or better. The old
+rule ignored cost, used three tasks that exercise little of the stack, ran only at effort `high`, and
+reported medians only.
+
+### Suites
+
+- **dev** (`suites/dev/`, 10 tasks): `bug`, `feature`, `csv` (prompts unchanged) and `migrate`
+  (multi-site refactor), `stubborn` (the obvious first fix is incomplete), `perf` (slow on big logs),
+  `explain` (investigation answered in the final message, no file changes), `comments` (change in a
+  densely documented module), `convention` (the repo's commit and changelog convention, visible
+  only in its history), `push` (fix pushed to a named branch on a local remote). The fixture gained a
+  documented `budget` command and a maintainer history (`setup.sh`). Stack changes are tuned on this
+  suite.
+- **heldout** (`suites/heldout/`, 6 tasks, another project): written and committed by a subagent
+  before any stack change. The session that tunes the stack does not read it, and it runs only in
+  the final validation.
+- Every goal probe fails on the base fixture and every probe passes on a reference solution
+  (`verify_probes.py`); `keep_*` probes are guards that pass on both.
+
+### Conditions from 2026-12-08
+
+Model `opus`, permission mode `auto`, `--max-budget-usd 25`, 50 minute wall clock, fresh clone per
+run, user settings and MCP excluded.
+
+- **A@rev**: the stack at a revision (`skills/` only), prompt starts with `/yastack`, effort `high`.
+- **C**: no skills, effort `high`.
+- **X**: no skills, effort `xhigh`. It tests "raise effort before adding instructions".
+
+### Score from 2026-12-08
+
+Code-change tasks: 6 x probe fraction + R + S + J, as defined above. `explain`-style tasks
+(`code_change: false`): 7 x probe fraction + S + J. The judge (Codex, another vendor) now grades
+each run on its own, given the task, the base source, and a reference diff labelled "one acceptable
+solution, not the only one", so runs from different batches are comparable. Runs with a leak, an
+infrastructure error (rate limit, auth, crash, timeout), or a judge error are excluded and counted.
+
+### Comparison (`compare.py`)
+
+Per task: n, every score, median, mean, min-max, and cost mean, median, min-max, time, output
+tokens. Across tasks, candidate against reference:
+
+- **dS**: mean over tasks of (candidate task mean score - reference task mean score), with a 90%
+  bootstrap CI (5000 resamples, seed 0, runs resampled within each task and side).
+- **Cost ratio**: geometric mean over tasks of (candidate task mean cost / reference task mean
+  cost), with a 90% bootstrap CI.
+- **REGRESS** if any task median drops by 1.0 or more, or the dS CI lower bound is below -0.5.
+  Otherwise **BETTER** if the dS CI lower bound is above 0, and **CHEAPER** if the cost-ratio CI
+  upper bound is below 1.0. Otherwise **NEUTRAL**.
+
+### Keep-or-revert rule for a stack change
+
+1. **Screen**: the candidate's A on the dev suite, at least 2 replicates per task, against the
+   current reference (the baseline of `main`, or the last kept head). A screen that is REGRESS with
+   a dS point estimate below -0.5 is reverted without confirmation.
+2. **Confirm**: otherwise run more replicates until each task has at least 4, and decide on the
+   pooled runs.
+3. **Keep** if the pooled verdict is CHEAPER or BETTER and not REGRESS. A change that only
+   deletes text is also kept when it is NEUTRAL with a cost-ratio point estimate at or below 1.0
+   and a dS point estimate at or above 0, because less text is the default. Everything else is
+   reverted.
+4. Every kept change and every reverted attempt gets a row in `experiments.tsv`.
+
+### Final validation
+
+Final head against `main`, both as A, in fresh batches run at the same time: the dev suite and the
+held-out suite, at least 4 replicates per task each, plus C and X on the held-out suite at 3
+replicates. Success on a suite means not REGRESS and CHEAPER or BETTER. The result is reported per
+suite, with per-task spread, whether or not it succeeds.
+
+### Not measured
+
+Only Claude Code (`claude -p`) runs. Codex and Antigravity, which the stack also ships to, are not
+measured. Skills that no dev task routes to are not exercised by this eval.
