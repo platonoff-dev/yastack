@@ -172,3 +172,17 @@ measured. Skills that no dev task routes to are not exercised by this eval.
   is kept as a second dev-like project. It is used only as an extra screen, to check that effort
   and text cuts kept on the dev suite do not lose score on another project. Its results are
   reported but are not part of the keep rule or the final validation.
+
+## Amendment, 2026-12-09 00:45, batch effects
+
+A/A comparisons between two batches of the same revision, run at different times, moved dS by up
+to 0.18 and the cost ratio by up to 10%, with bootstrap CIs that excluded no change (for example
+candidate M: dS -0.18 [-0.35, -0.02], cost 1.10 [1.05, 1.14]). The bootstrap resamples runs, not
+batches, so it misses this. From now on:
+
+- A cost effect smaller than 15% counts only when the candidate and its reference ran in the same
+  time window (concurrent batches). Their comparison decides.
+- A dS below 0.2 in either direction is treated as noise unless a same-window comparison confirms
+  it.
+- Earlier decisions with effects above these sizes stand. The effort-medium decision (0.88 across
+  windows) was rechecked in the same window: 0.85 [0.83, 0.88] against M2, and 0.79 against M.
