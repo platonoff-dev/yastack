@@ -20,7 +20,8 @@ Do the task. These notes cover only what is easy to miss.
 Name the class of mistake, then find every other place that makes the same mistake in the same
 computation (parallel code, sibling functions, other callers of the same helper) and fix those
 too, each with a test that fails on the old code. Code that only looks similar may behave
-differently on purpose: leave it and mention it. If a fix does not hold, the premise is wrong: test
+differently on purpose: leave it and mention it. Changes beyond the same mistake, such as new
+validation or rejecting inputs the report did not mention, are proposals for the reply. If a fix does not hold, the premise is wrong: test
 it before the next fix.
 
 ## Other kinds
