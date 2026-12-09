@@ -232,3 +232,13 @@ batches, so it misses this. From now on:
   head, it is CHEAPER or BETTER against the head, and it is not REGRESS against main. If both
   qualify, the one with the higher dS against the head is adopted alone, because their combination
   is untested. Head against main is reported as a further blind check.
+
+## Amendment, 2026-12-09 05:00, fifth held-out suite checks the final head
+
+- **heldout5** (`suites/heldout5/`, 6 tasks, another project): written by a fresh subagent; not read
+  by the tuning session. heldout4 chose the narrow sentence, so it is no longer an independent test
+  of the final head; heldout5 is.
+- Run once, concurrently: A at 4 replicates for main `71b2048` and the final head `1ee17c6`; C at 3
+  as information.
+- Pass: head against main is not REGRESS and is BETTER or CHEAPER. Whatever the result, no stack
+  change follows from it; it is reported as is.
