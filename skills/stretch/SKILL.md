@@ -1,6 +1,6 @@
 ---
 name: stretch
-description: Treat a stated target as the floor, not the finish. Before you design, estimate how far the result could go (work that need not run at all, a speed-of-light bound, the whole bug class, the asked feature done the way an expert would), then climb toward it in verified commits. Use when a perf goal, bug fix, or feature names what to reach, or when the user asks to push further or see how far it can go.
+description: "Treat a stated target as the floor: estimate how far the result could go, then climb in verified commits. Use when a task names a target or the user says push further."
 ---
 
 # Stretch

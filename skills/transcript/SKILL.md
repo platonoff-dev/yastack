@@ -1,6 +1,6 @@
 ---
 name: transcript
-description: Find the exact transcript of the active run (Claude Code, Antigravity, or Codex), read it as a numbered digest, list its subagents' transcripts, and hand it to a reviewer.
+description: "Find the active run's transcript (Claude Code, Antigravity, or Codex) and its subagents', read it as a numbered digest, and hand it to a reviewer."
 ---
 
 # Transcript

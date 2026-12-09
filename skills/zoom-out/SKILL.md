@@ -1,6 +1,6 @@
 ---
 name: zoom-out
-description: "Treat a pile of problems in one area (code, CI, ops, docs, process) as one problem: name its class, compare the area with standard industry practice, give a verdict on the current structure, and propose a target before narrow fixes. Use for 'zoom out', 'big picture', 'how do others solve this', 'what is the standard way', when one area keeps producing small problems, or before filing issues from a discussion of several problems."
+description: "Treat a pile of problems in one area as one: name its class, compare with standard practice, propose a target. Use for 'zoom out', 'big picture', or before narrow fixes."
 ---
 
 # Zoom out

@@ -1,6 +1,6 @@
 ---
 name: ambition-audit
-description: Audit how ambitiously the user works with agents, from their session prompts, git history and forge MRs and issues. Rates their tasks on a 1x–100x ladder, names the main weak point, and proposes concrete next moves against past audits.
+description: "Audit how ambitiously the user works with agents from prompts, git history, MRs, and issues: rate tasks on a 1x–100x ladder and propose next moves."
 disable-model-invocation: true
 ---
 

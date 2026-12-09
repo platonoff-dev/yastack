@@ -1,6 +1,6 @@
 ---
 name: principles
-description: "Index of short engineering rules (principles), each with the condition it applies under. Load it when the user names a principle, or when non-trivial work involves debugging, a second failed fix, refactoring, designing types, state, or APIs, retry-safe operations, a migration, writing tests, measuring perf or eval results, checking work before calling it done, or delegating to subagents. Skip it for one-line edits and plain questions."
+description: "Index of short engineering rules with conditions. Load when the user names a principle or non-trivial work involves debugging, refactoring, design, migrations, tests, perf, or delegation."
 ---
 
 # Principles
