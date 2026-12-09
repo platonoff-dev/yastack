@@ -285,3 +285,10 @@ Final head `1ee17c6` against main, same time window, 4 replicates each:
 | hard | +0.07 [-0.17, +0.26] | 0.41 [0.37, 0.46] | CHEAPER |
 | heldout4 (as `325930a`, same `skills/`) | +0.17 [+0.04, +0.29] | 0.40 [0.37, 0.43] | BETTER+CHEAPER |
 | heldout3 (as `325930a`, information, read after the dev decision) | +0.15 [+0.05, +0.25] | 0.41 [0.39, 0.44] | BETTER+CHEAPER |
+| heldout5 (blind, preregistered 05:00) | +0.29 [+0.12, +0.46] | 0.47 [0.44, 0.50] | BETTER+CHEAPER |
+
+heldout5 (6 tasks, blind) was written after the final head was chosen, so it is the one suite that
+selected nothing. The head passed it (W1). Bare C scored the same mean as the head at 0.86 of its
+cost but lost the bug-class task (`n1` -1), which made it REGRESS against main (W2). Against bare C
+the head was NEUTRAL at 1.17 times the cost, the same pattern as every other suite: the page costs
+about a sixth more than a bare session and buys the bug class.

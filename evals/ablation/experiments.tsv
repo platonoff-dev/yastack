@@ -43,3 +43,5 @@ M1	04:21	BLIND heldout4: head 752f47f vs main	-	752f47f	m-head vs m-main	4 vs 4	
 M2	04:21	heldout4 info: bare C vs main	-	71b2048	m-C:C vs m-main	3 vs 4	-0.19 [-0.33,-0.06]	0.36 [0.33,0.39]	REGRESS	info	-
 V1	04:53	FINAL HEAD 1ee17c6 vs main on dev, same window	final head beats main	1ee17c6	v-dev-head vs v-dev-main	4 vs 4	+0.42 [+0.30,+0.56]	0.33 [0.31,0.34]	BETTER+CHEAPER	PASS	push +1 (narrow), perf +1, comments +0.84
 V2	04:53	FINAL HEAD 1ee17c6 vs main on hard, same window	-	1ee17c6	v-hard-head vs v-hard-main	4 vs 4	+0.07 [-0.17,+0.26]	0.41 [0.37,0.46]	CHEAPER	PASS (CHEAPER)	-
+W1	05:51	BLIND heldout5: FINAL HEAD 1ee17c6 vs main (preregistered 05:00)	final head beats main on a suite it was not selected on	1ee17c6	n-head vs n-main	4 vs 4	+0.29 [+0.12,+0.46]	0.47 [0.44,0.50]	BETTER+CHEAPER	PASS (BETTER+CHEAPER)	n3 +1, n4 +0.5, n5 +0.5; vs bare C: NEUTRAL, 1.17x, n1 +1
+W2	05:51	heldout5 info: bare C vs main	-	71b2048	n-C:C vs n-main	3 vs 4	+0.29 [+0.14,+0.46]	0.40 [0.37,0.43]	REGRESS	info	n1 -1; scores tie head, cost 0.40
