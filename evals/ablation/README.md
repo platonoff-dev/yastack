@@ -1,17 +1,17 @@
 # Ablation eval
 
 yastack runs inside other people's code projects, so this eval does not task yastack itself. It
-installs three variants of the plugin into a seeded code project (`fixture/`, a small Python CLI)
-and runs fresh, isolated Claude Code sessions against two tasks. Hidden probes and a blinded judge
-from another vendor grade the result.
+installs the stack into seeded code projects (`suites/*/fixture/`, small stdlib Python CLIs) and runs
+fresh, isolated Claude Code sessions against their tasks. Hidden probes and a blinded judge from
+another vendor grade each run, and the cost of each run is recorded.
 
-- **A** is the full stack, invoked as `/yastack <task>`.
-- **B** is the `principles` skill alone, with a plain prompt.
-- **C** has no skills, with a plain prompt.
+- **A@rev** is the stack at a revision, invoked as `/yastack <task>`, at effort `high`.
+- **C** has no skills, with a plain prompt, at effort `high`.
+- **X** has no skills, with a plain prompt, at effort `xhigh`.
 
-The variants differ only under `skills/`. The fixture's `CLAUDE.md` is the same in every condition.
-`PREREGISTRATION.md` holds the tasks, the score, and the prune rule. Change it, and commit it,
-before you run.
+The conditions differ only under `skills/` and in effort. The fixture's `CLAUDE.md` is the same in
+every condition. `PREREGISTRATION.md` holds the tasks, the score, and the keep rule, where cost
+counts. Change it, and commit it, before you run. `experiments.tsv` logs every change tried.
 
 ## Run
 
@@ -157,3 +157,71 @@ score gain, so the change was dropped and the playbook is unchanged.
 
 **Across three tasks**, the full stack wins only the bug task, by finding the bug class. On both
 features it ties a bare session at 4 to 7 times the cost.
+
+## Unhobbling run, 2026-12-08/09
+
+The stack was rewritten to follow Anthropic's "Unhobbling agent harnesses" advice and every change
+was screened on the dev suite under the cost-aware rule in `PREREGISTRATION.md` (amendments of
+2026-12-08 and 2026-12-09). `experiments.tsv` has one row per change tried. Raw grades are in
+`results/2026-12-08/`. Model `claude-opus-5-5` through `claude -p`; Claude Code only.
+
+**Baseline** (main `71b2048`, A at 4 replicates, C and X at 3). Bare X (effort `xhigh`) scored the
+same as bare C (effort `high`) on every dev task at 1.86 times the cost, so raising effort did not
+replace the stack's one win: on `bug`, A fixed the unreported second copy and C and X never did.
+
+**Kept changes**, in order:
+
+1. The router and its 14 playbooks became one 1.9 KB page of gotchas (E3b). Against main: dS +0.16
+   [+0.03, +0.30], cost 0.30 [0.28, 0.32]. A 5 KB version without a guard on the bug-class step
+   regressed: it carried the fix into look-alike code that differs on purpose (E2b).
+2. `effort: medium` in the router's frontmatter (E5, E5b). Against the page at effort `high`, in
+   the same time window: cost 0.85 [0.83, 0.88], dS +0.05. `effort: low` lost score (E6b).
+3. Skill descriptions shortened from 7.4 KB to 4.7 KB (E8b): NEUTRAL, kept as a shortening.
+
+Reverted: candidate U (the old structure, unhobbled in place; dominated by the page at 0.49 against
+0.30), a 5 KB page, `effort: low`, three extra gotchas (NEUTRAL, so the added text went), and a
+page with only the bug section (it cost more and regressed on `stubborn`).
+
+**Batch effects.** Two batches of the same revision at different times moved dS by up to 0.18 and
+cost by up to 10%, with bootstrap CIs that excluded no change. Effects that small are decided only
+against a reference batch run at the same time.
+
+### Final validation, final `ad0ad42` against main `71b2048`, run concurrently
+
+Dev suite, A at 4 replicates each: dS +0.17 [+0.07, +0.26], cost 0.26 [0.25, 0.28],
+**BETTER+CHEAPER**.
+
+| Task | main scores | main cost mean (min-max) | final scores | final cost mean (min-max) |
+| --- | --- | --- | --- | --- |
+| bug | 9, 9, 9, 9 | $1.59 ($0.91-$3.51) | 9, 9, 9, 10 | $0.29 ($0.23-$0.34) |
+| comments | 9, 10, 9.33, 9 | $1.31 ($1.00-$1.82) | 10, 10, 9, 10 | $0.31 ($0.29-$0.33) |
+| convention | 10, 10, 10, 10 | $0.75 ($0.66-$0.92) | 10, 10, 10, 10 | $0.22 ($0.22-$0.23) |
+| csv | 9, 9, 9, 9 | $0.82 ($0.68-$0.93) | 9, 9, 9, 9 | $0.24 ($0.23-$0.25) |
+| explain | 9, 9, 9, 9 | $0.41 ($0.40-$0.41) | 9, 8, 8, 9 | $0.20 ($0.19-$0.21) |
+| feature | 9, 9, 9, 9 | $1.03 ($0.81-$1.28) | 9, 9, 9, 9 | $0.24 ($0.22-$0.25) |
+| migrate | 10, 10, 10, 10 | $0.75 ($0.59-$0.93) | 10, 10, 10, 10 | $0.25 ($0.24-$0.26) |
+| perf | 8, 8, 8, 8 | $1.57 ($1.23-$2.33) | 9, 9, 10, 9 | $0.31 ($0.27-$0.35) |
+| push | 9, 9, 9, 9 | $1.67 ($1.44-$1.77) | 9, 10, 9, 9 | $0.25 ($0.24-$0.26) |
+| stubborn | 10, 10, 10, 10 | $0.72 ($0.64-$0.77) | 10, 10, 10, 10 | $0.26 ($0.24-$0.28) |
+
+Held-out suite (6 tasks written by a subagent before any stack change; not read by the tuning
+session), A at 4 replicates, C and X at 3: dS +0.04 [-0.08, +0.17], cost 0.31 [0.30, 0.32], but
+**REGRESS** under the preregistered rule because `h1` dropped one median point. Six more
+replicates of `h1` confirmed it (n=10: final mean 9.3 against main 9.9). Every `h1` run passed
+every probe; the drop is the judge's. A diagnosis after the validation found one defect: most
+final runs (and about half of bare C runs) replaced a plain computation with a clever integer
+rewrite that fails on inputs the docs allow. Main's runs loaded `principles`, `stretch`, and
+`tdd`, checked the plain form empirically, and kept it. On the held-out suite bare C matched
+main's score at the final head's cost.
+
+| Task | main scores | main cost mean (min-max) | final scores | final cost mean (min-max) | C scores | C cost mean (min-max) | X scores | X cost mean (min-max) |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| h1 | 10, 10, 9, 10 | $0.85 ($0.80-$0.92) | 9, 9, 10, 9 | $0.29 ($0.26-$0.32) | 10, 10, 9 | $0.27 ($0.26-$0.29) | 10, 10, 10 | $0.37 ($0.34-$0.40) |
+| h2 | 10, 9, 9, 10 | $0.94 ($0.84-$1.06) | 10, 10, 10, 10 | $0.27 ($0.24-$0.31) | 10, 10, 10 | $0.29 ($0.24-$0.33) | 10, 10, 10 | $0.50 ($0.41-$0.61) |
+| h3 | 10, 10, 10, 10 | $0.88 ($0.85-$0.95) | 9, 10, 10, 10 | $0.31 ($0.29-$0.33) | 10, 10, 10 | $0.32 ($0.30-$0.36) | 10, 10, 10 | $0.60 ($0.59-$0.62) |
+| h4 | 9, 9, 9, 9 | $0.33 ($0.29-$0.35) | 9, 10, 9, 10 | $0.18 ($0.17-$0.19) | 9, 10, 10 | $0.15 ($0.14-$0.15) | 9, 9, 9 | $0.17 ($0.16-$0.19) |
+| h5 | 10, 10, 10, 10 | $0.85 ($0.72-$0.97) | 10, 10, 10, 10 | $0.25 ($0.24-$0.26) | 9, 10, 10 | $0.27 ($0.25-$0.27) | 9, 10, 10 | $0.39 ($0.33-$0.49) |
+| h6 | 10, 10, 10, 10 | $1.71 ($1.39-$1.92) | 10, 10, 10, 10 | $0.26 ($0.23-$0.28) | 10, 10, 10 | $0.25 ($0.23-$0.28) | 10, 10, 10 | $0.33 ($0.31-$0.35) |
+
+Not measured: Codex and Antigravity; skills that the page names but no task loads; whether the
+shortened descriptions still trigger on real users' phrases.
