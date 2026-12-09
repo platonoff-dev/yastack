@@ -1,0 +1,12 @@
+name = "Intro to Statistics"
+pass_mark = 60
+
+[categories.homework]
+weight = 30
+drop_lowest = 1
+
+[categories.quizzes]
+weight = 20
+
+[categories.exams]
+weight = 50
