@@ -204,3 +204,6 @@ batches, so it misses this. From now on:
 - Run once: head `752f47f` against main `71b2048`, both A at 4 replicates, concurrent, plus C at 3.
   Success means not REGRESS and CHEAPER or BETTER, as in the final validation. No stack change
   follows from it; the result is reported as is.
+- Added 02:56, before running: `ad0ad42` (the page at effort medium) and bare X on heldout2 at 4
+  and 3 replicates, with a second head batch at 4 in the same window. Information on the effort
+  question only; no stack change follows from it.
