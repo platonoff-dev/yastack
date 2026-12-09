@@ -1,0 +1,1 @@
+fix: accept decimal curves
