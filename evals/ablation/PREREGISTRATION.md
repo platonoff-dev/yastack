@@ -164,3 +164,11 @@ suite, with per-task spread, whether or not it succeeds.
 
 Only Claude Code (`claude -p`) runs. Codex and Antigravity, which the stack also ships to, are not
 measured. Skills that no dev task routes to are not exercised by this eval.
+
+## Amendment, 2026-12-09 00:05, hard suite
+
+- **hard** (`suites/hard/`, 4 tasks, a todo.txt manager): written to have headroom for a bare
+  session, but its calibration missed: bare C scored 9 to 10 on every task (2 replicates each). It
+  is kept as a second dev-like project. It is used only as an extra screen, to check that effort
+  and text cuts kept on the dev suite do not lose score on another project. Its results are
+  reported but are not part of the keep rule or the final validation.
