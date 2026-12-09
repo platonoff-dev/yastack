@@ -9,7 +9,7 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 REPO="$(git -C "$HERE" rev-parse --show-toplevel)"
 G=(git -c user.name=eval -c user.email=eval@example.invalid)
 
-: "${WORK:?set WORK to a directory outside /tmp, e.g. ~/dev/personal/yastack-overnight/work/<name>}"
+: "${WORK:?set WORK to a directory outside /tmp, e.g. ~/ablation-work/<name>}"
 WORK="$(realpath -m "$WORK")"
 case "$WORK/" in /tmp/*)
   echo "WORK=$WORK is under /tmp (a small tmpfs). Use a directory on disk." >&2

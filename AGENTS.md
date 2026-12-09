@@ -14,7 +14,7 @@ The remote is public. Nothing work-specific goes here: no employer systems, peop
 
 ## Design rules check.py cannot see
 
-- **Playbook or skill.** A playbook answers "what kind of task is this and what are the steps". A skill is a capability that a second caller needs. Start new work as a playbook step. A principle is a rule with a condition, not a procedure.
+- **Page, skill, or principle.** A gotcha for one kind of task is a line on the entry page. A skill is a capability that a second caller needs. A principle is a rule with a condition, not a procedure. A playbook (steps under `skills/yastack/playbooks/`) needs eval evidence that the page alone loses: the last 14 were removed because they scored the same as the page at three times the cost.
 - **Load through the harness.** Write "load the `<name>` skill" at the step that needs it. A path only resolves against the base directory of the skill just loaded, so never reach into a sibling skill. Only `yastack` can locate a playbook.
 - **Subagent briefs.** A subagent can't run slash commands. Its brief names each skill to load, each principle to read through the `principles` skill, and the absolute path of any playbook. A worker inside a fan-out skill (`arena`, `architect`, `interrogate`) is told its role and not to fan out again.
 - **Harness-agnostic prose.** Name capabilities ("spawn a subagent", "use an isolated git worktree"), not one harness's tools. Put harness detection in scripts.

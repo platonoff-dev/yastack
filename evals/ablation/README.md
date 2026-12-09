@@ -34,10 +34,10 @@ Conditions differ only in the plugin and the effort level. Model `opus`, permiss
 
 `WORK` is required and holds one batch: the fixture repo, plugin variants, one directory per run,
 `meta.json`, and `results.json`. Put it on disk, never under `/tmp` (a small tmpfs), and give each
-batch its own directory, for example `~/dev/personal/yastack-overnight/work/<name>`.
+batch its own directory, for example `~/ablation-work/<name>`.
 
 ```bash
-WORK=~/dev/personal/yastack-overnight/work/main-1 evals/ablation/ablate.sh [rev] [reps]
+WORK=~/ablation-work/main-1 evals/ablation/ablate.sh [rev] [reps]
 ```
 
 | Variable | Default | Meaning |
@@ -70,7 +70,7 @@ Compare batches with `compare.py`. Each side is `WORK[+WORK...][:COND]`, with `A
 condition. `+` pools batches of the same revision. The first side is the reference.
 
 ```bash
-W=~/dev/personal/yastack-overnight/work
+W=~/ablation-work
 evals/ablation/compare.py $W/main-1:A $W/main-1:C $W/main-1:X     # one batch, A against C and X
 evals/ablation/compare.py $W/main-1+$W/main-2 $W/cand-1           # main (pooled) against a candidate
 evals/ablation/compare.py --json $W/main-1 $W/cand-1              # machine-readable
@@ -161,138 +161,58 @@ score gain, so the change was dropped and the playbook is unchanged.
 **Across three tasks**, the full stack wins only the bug task, by finding the bug class. On both
 features it ties a bare session at 4 to 7 times the cost.
 
-## Unhobbling run, 2026-12-08/09
+## One-page entry point, 2026-12-08/09
 
-The stack was rewritten to follow Anthropic's "Unhobbling agent harnesses" advice and every change
-was screened on the dev suite under the cost-aware rule in `PREREGISTRATION.md` (amendments of
-2026-12-08 and 2026-12-09). `experiments.tsv` has one row per change tried. Raw grades are in
-`results/2026-12-08/` on branch
-`eval-results-2026-12-08`. Model `claude-opus-5-5` through `claude -p`; Claude Code only.
+The router and its 14 playbooks were replaced by one page of gotchas. Each change was screened on
+the dev suite under the cost-aware keep rule in `PREREGISTRATION.md` and checked on held-out suites
+written by subagents that the tuning session never read. `experiments.tsv` has one row per change
+tried, kept or reverted. Its `commit` column names commits on this branch's history or on candidate
+branches that were not published; the `change` column describes each one. Raw per-run grades are on
+branch `eval-results-2026-12-08`. Model `claude-opus-5-5` through `claude -p`; Claude Code only.
 
-**Baseline** (main `71b2048`, A at 4 replicates, C and X at 3). Bare X (effort `xhigh`) scored the
-same as bare C (effort `high`) on every dev task at 1.86 times the cost, so raising effort did not
-replace the stack's one win: on `bug`, A fixed the unreported second copy and C and X never did.
+### Final head against main
 
-**Kept changes**, in order:
+`1ee17c6` against main `71b2048`, A at 4 replicates per task, both arms in the same time window:
 
-1. The router and its 14 playbooks became one 1.9 KB page of gotchas (E3b). Against main: dS +0.16
-   [+0.03, +0.30], cost 0.30 [0.28, 0.32]. A 5 KB version without a guard on the bug-class step
-   regressed: it carried the fix into look-alike code that differs on purpose (E2b).
-2. `effort: medium` in the router's frontmatter (E5, E5b). Against the page at effort `high`, in
-   the same time window: cost 0.85 [0.83, 0.88], dS +0.05. `effort: low` lost score (E6b).
-3. Skill descriptions shortened from 7.4 KB to 4.7 KB (E8b): NEUTRAL, kept as a shortening.
-
-Reverted: candidate U (the old structure, unhobbled in place; dominated by the page at 0.49 against
-0.30), a 5 KB page, `effort: low`, three extra gotchas (NEUTRAL, so the added text went), and a
-page with only the bug section (it cost more and regressed on `stubborn`).
-
-**Batch effects.** Two batches of the same revision at different times moved dS by up to 0.18 and
-cost by up to 10%, with bootstrap CIs that excluded no change. Effects that small are decided only
-against a reference batch run at the same time.
-
-### Final validation, final `ad0ad42` against main `71b2048`, run concurrently
-
-Dev suite, A at 4 replicates each: dS +0.17 [+0.07, +0.26], cost 0.26 [0.25, 0.28],
-**BETTER+CHEAPER**.
-
-| Task | main scores | main cost mean (min-max) | final scores | final cost mean (min-max) |
+| Suite (tasks) | Role | dS [90% CI] | Cost ratio [90% CI] | Verdict |
 | --- | --- | --- | --- | --- |
-| bug | 9, 9, 9, 9 | $1.59 ($0.91-$3.51) | 9, 9, 9, 10 | $0.29 ($0.23-$0.34) |
-| comments | 9, 10, 9.33, 9 | $1.31 ($1.00-$1.82) | 10, 10, 9, 10 | $0.31 ($0.29-$0.33) |
-| convention | 10, 10, 10, 10 | $0.75 ($0.66-$0.92) | 10, 10, 10, 10 | $0.22 ($0.22-$0.23) |
-| csv | 9, 9, 9, 9 | $0.82 ($0.68-$0.93) | 9, 9, 9, 9 | $0.24 ($0.23-$0.25) |
-| explain | 9, 9, 9, 9 | $0.41 ($0.40-$0.41) | 9, 8, 8, 9 | $0.20 ($0.19-$0.21) |
-| feature | 9, 9, 9, 9 | $1.03 ($0.81-$1.28) | 9, 9, 9, 9 | $0.24 ($0.22-$0.25) |
-| migrate | 10, 10, 10, 10 | $0.75 ($0.59-$0.93) | 10, 10, 10, 10 | $0.25 ($0.24-$0.26) |
-| perf | 8, 8, 8, 8 | $1.57 ($1.23-$2.33) | 9, 9, 10, 9 | $0.31 ($0.27-$0.35) |
-| push | 9, 9, 9, 9 | $1.67 ($1.44-$1.77) | 9, 10, 9, 9 | $0.25 ($0.24-$0.26) |
-| stubborn | 10, 10, 10, 10 | $0.72 ($0.64-$0.77) | 10, 10, 10, 10 | $0.26 ($0.24-$0.28) |
+| dev (10) | tuned on | +0.42 [+0.30, +0.56] | 0.33 [0.31, 0.34] | BETTER+CHEAPER |
+| hard (4) | extra screen | +0.07 [-0.17, +0.26] | 0.41 [0.37, 0.46] | CHEAPER |
+| heldout3 (5) | blind until the dev decision | +0.15 [+0.05, +0.25] | 0.41 [0.39, 0.44] | BETTER+CHEAPER |
+| heldout4 (6) | blind; chose between two candidates | +0.17 [+0.04, +0.29] | 0.40 [0.37, 0.43] | BETTER+CHEAPER |
+| heldout5 (6) | blind; written after the head was final | +0.29 [+0.12, +0.46] | 0.47 [0.44, 0.50] | BETTER+CHEAPER |
 
-Held-out suite (6 tasks written by a subagent before any stack change; not read by the tuning
-session), A at 4 replicates, C and X at 3: dS +0.04 [-0.08, +0.17], cost 0.31 [0.30, 0.32], but
-**REGRESS** under the preregistered rule because `h1` dropped one median point. Six more
-replicates of `h1` confirmed it (n=10: final mean 9.3 against main 9.9). Every `h1` run passed
-every probe; the drop is the judge's. A diagnosis after the validation found one defect: most
-final runs (and about half of bare C runs) replaced a plain computation with a clever integer
-rewrite that fails on inputs the docs allow. Main's runs loaded `principles`, `stretch`, and
-`tdd`, checked the plain form empirically, and kept it. On the held-out suite bare C matched
-main's score at the final head's cost.
+### What was kept
 
-| Task | main scores | main cost mean (min-max) | final scores | final cost mean (min-max) | C scores | C cost mean (min-max) | X scores | X cost mean (min-max) |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| h1 | 10, 10, 9, 10 | $0.85 ($0.80-$0.92) | 9, 9, 10, 9 | $0.29 ($0.26-$0.32) | 10, 10, 9 | $0.27 ($0.26-$0.29) | 10, 10, 10 | $0.37 ($0.34-$0.40) |
-| h2 | 10, 9, 9, 10 | $0.94 ($0.84-$1.06) | 10, 10, 10, 10 | $0.27 ($0.24-$0.31) | 10, 10, 10 | $0.29 ($0.24-$0.33) | 10, 10, 10 | $0.50 ($0.41-$0.61) |
-| h3 | 10, 10, 10, 10 | $0.88 ($0.85-$0.95) | 9, 10, 10, 10 | $0.31 ($0.29-$0.33) | 10, 10, 10 | $0.32 ($0.30-$0.36) | 10, 10, 10 | $0.60 ($0.59-$0.62) |
-| h4 | 9, 9, 9, 9 | $0.33 ($0.29-$0.35) | 9, 10, 9, 10 | $0.18 ($0.17-$0.19) | 9, 10, 10 | $0.15 ($0.14-$0.15) | 9, 9, 9 | $0.17 ($0.16-$0.19) |
-| h5 | 10, 10, 10, 10 | $0.85 ($0.72-$0.97) | 10, 10, 10, 10 | $0.25 ($0.24-$0.26) | 9, 10, 10 | $0.27 ($0.25-$0.27) | 9, 10, 10 | $0.39 ($0.33-$0.49) |
-| h6 | 10, 10, 10, 10 | $1.71 ($1.39-$1.92) | 10, 10, 10, 10 | $0.26 ($0.23-$0.28) | 10, 10, 10 | $0.25 ($0.23-$0.28) | 10, 10, 10 | $0.33 ($0.31-$0.35) |
+- **One page** (E3b): the router and playbooks became a 1.9 KB page. Principles are no longer
+  forced or cited; delegation, design fan-out, and reviews are tools, not steps. The bug section
+  is guarded: a 5 KB page without the guard carried a fix into look-alike code that differs on
+  purpose (E2b).
+- **Shorter skill descriptions** (E8b), 7.4 KB to 4.7 KB: NEUTRAL, kept as a shortening.
+- **Effort `high`** (E10, E12): `effort: medium` was about 15% cheaper but lost score on dev and on
+  blind heldout4, and regressed against main there. `effort: low` lost the bug class (E6b).
+- **Narrow bug scope** (E11c): "changes beyond the same mistake are proposals for the reply".
+  NEUTRAL on dev, then BETTER on heldout4 under the rule preregistered for it.
 
-Not measured: Codex and Antigravity; skills that the page names but no task loads; whether the
-shortened descriptions still trigger on real users' phrases.
+Reverted: the old structure unhobbled in place (E1, CHEAPER at 0.49 but dominated by the page),
+three extra gotchas (E7b, NEUTRAL), and a page with only the bug section (E9, cost more and
+regressed). Making every skill user-only (Q1) is a product change and is not on this branch.
 
-### After the validation
+### Caveats
 
-- **Effort medium reverted (E10).** Against `ad0ad42` in the same time window, the page at effort
-  `high` scored higher on dev, dS +0.11 [+0.03, +0.20], at cost 1.14 [1.11, 1.17]. On the hard
-  suite it was dS +0.19 [+0.00, +0.38] at cost 1.38. The resulting head (`752f47f` and later,
-  with the same `skills/`) against main: dev dS +0.20 [+0.13, +0.27], cost 0.32 [0.29, 0.34].
-  Hard suite: dS +0.25 [+0.12, +0.38], cost 0.48. The diagnosis of `h1` motivated this change, so
-  held-out is no longer blind for it, and the head was not re-run there.
-- **Plain prompt with the plugin installed (exploratory P).** In 60 runs across main and the
-  head, the model never loaded a skill on its own, and the bug class was never found (`bug` 7, as
-  bare). The sessions still cost more than bare in the same window: main 1.18, head 1.13 and 1.17.
-  A measurement branch that makes every skill user-only (`601d1a5`, not merged) brought that to
-  1.03. The skill listing is what plain sessions pay for.
-
-### Blind checks of the post-validation head
-
-The first held-out suite was diagnosed after its validation, so two more suites were written by
-fresh subagents that read neither the stack nor the other suites. The tuning session never read
-them, and each comparison below was preregistered before it ran.
-
-- **heldout2** (6 tasks): head `752f47f` against main, concurrent, 4 replicates: dS +0.61
-  [+0.33, +0.90], cost 0.47 [0.45, 0.49], **BETTER+CHEAPER**. Main scored 8.3 to 8.5 on three tasks.
-  Bare C did as well as the head (dS +0.65, cost 0.39). A second head batch, run as information,
-  tipped `g1`'s median from 10 to 9 (means 9.38 against 9.30, judge points only), so the pooled
-  verdict is REGRESS under the median rule.
-- **heldout3** (5 tasks): head against main, concurrent, 4 replicates: dS +0.05 [-0.10, +0.15],
-  cost 0.45 [0.43, 0.48], **CHEAPER**. On `k1`, bare C scored 7.9 against 10 for both stacks: the
-  bug-class step paid off on a project nobody tuned against.
-
-### What the evidence says overall
-
-- On every suite the new page cost 0.26 to 0.48 of main, at equal or higher score, except one
-  held-out task each on the first two held-out suites (`h1`, `g1`), where it lost a judge point
-  that bare sessions mostly kept.
-- Against a bare session, the page's measured value is the bug-class step: +3 on dev `bug` and +2.1
-  on heldout3 `k1`. Elsewhere it ties bare at 1.2 to 1.3 times bare's cost.
-- Effort: bare `xhigh` never beat bare `high` and cost 1.5 to 1.9 times as much. It scored 7.9 on
-  `k1` like bare `high`, so effort does not replace the bug-class step. For the page, `medium`
-  against `high` is mixed: dev, hard, and the first held-out favored `high`; heldout2 (cost 0.87 at
-  equal score) and heldout3 (dS +0.15 [+0.05, +0.30], cost 0.85) favored `medium`. The branch
-  keeps `high`, as the dev rule decided.
-
-### Fourth held-out suite and the final head
-
-heldout4 (6 tasks, blind) settled two open choices under a rule preregistered before it ran
-(amendment 04:10). Effort `medium` was cheaper than the head (0.85) but scored lower (dS -0.17
-[-0.29, -0.04]) and regressed against main on one task, so the page stays at `high`. The narrow
-bug-scope sentence ("changes beyond the same mistake are proposals") scored higher than the head
-(dS +0.17 [+0.04, +0.29]) at the same cost and was adopted. The head itself was CHEAPER than main
-there (0.41, dS +0.00); bare C regressed against main (`m1` -1, `m3` -1).
-
-Final head `1ee17c6` against main, same time window, 4 replicates each:
-
-| Suite | dS [90% CI] | Cost ratio [90% CI] | Verdict |
-| --- | --- | --- | --- |
-| dev | +0.42 [+0.30, +0.56] | 0.33 [0.31, 0.34] | BETTER+CHEAPER |
-| hard | +0.07 [-0.17, +0.26] | 0.41 [0.37, 0.46] | CHEAPER |
-| heldout4 (as `325930a`, same `skills/`) | +0.17 [+0.04, +0.29] | 0.40 [0.37, 0.43] | BETTER+CHEAPER |
-| heldout3 (as `325930a`, information, read after the dev decision) | +0.15 [+0.05, +0.25] | 0.41 [0.39, 0.44] | BETTER+CHEAPER |
-| heldout5 (blind, preregistered 05:00) | +0.29 [+0.12, +0.46] | 0.47 [0.44, 0.50] | BETTER+CHEAPER |
-
-heldout5 (6 tasks, blind) was written after the final head was chosen, so it is the one suite that
-selected nothing. The head passed it (W1). Bare C scored the same mean as the head at 0.86 of its
-cost but lost the bug-class task (`n1` -1), which made it REGRESS against main (W2). Against bare C
-the head was NEUTRAL at 1.17 times the cost, the same pattern as every other suite: the page costs
-about a sixth more than a bare session and buys the bug class.
+- **The first held-out validation failed.** An earlier head with `effort: medium` (`ad0ad42`) lost
+  one judge point on `h1` (n=10: 9.3 against 9.9). Most of its runs replaced a plain computation
+  with an integer rewrite that breaks inputs the docs allow. That diagnosis unblinded `heldout`, so
+  heldout2 to heldout5 were added. The final head was not run on `heldout` or `heldout2`.
+- **Against a bare session** (C, no skills) the page is NEUTRAL in score at about 1.2 times the
+  cost. Its measured value is the bug class: dev `bug` +3, heldout3 `k1` +2.1, heldout5 `n1` +1.
+  Bare C regressed against main on heldout4 and heldout5; the page did not.
+- **Effort does not replace the page.** Bare `xhigh` never beat bare `high`, cost 1.5 to 1.9 times
+  as much, and missed the bug class like bare `high`.
+- **Plugin installed, plain prompt** (exploratory P): in 60 runs no skill loaded on its own, yet
+  sessions cost 13 to 18% more than bare. With every skill user-only that fell to 3%, so the
+  always-on skill listing is the cost.
+- **Batch effects.** Two batches of one revision at different times moved dS by up to 0.18 and cost
+  by up to 10%. Effects that small are decided only against a reference batch run at the same time.
+- **Not measured:** Codex and Antigravity, skills that no task loads, and whether the shortened
+  descriptions still trigger on real phrases.
