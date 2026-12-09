@@ -1,0 +1,4 @@
+readings: use the first of duplicate readings
+
+Loggers resend readings after a dropped connection, so an export can hold
+the same reading twice.
