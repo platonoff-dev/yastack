@@ -186,3 +186,11 @@ batches, so it misses this. From now on:
   it.
 - Earlier decisions with effects above these sizes stand. The effort-medium decision (0.88 across
   windows) was rechecked in the same window: 0.85 [0.83, 0.88] against M2, and 0.79 against M.
+
+## Amendment, 2026-12-09 02:00, exploratory condition P
+
+- **P@rev**: the stack at a revision installed as in A, but with the plain prompt (no `/yastack`),
+  effort `high`. It measures what the always-on part of the stack (skill descriptions and the skills
+  the model loads on its own) does in sessions where the user never types `/yastack`.
+- Exploratory: reported, not part of the keep rule or the final validation. Run on the dev suite at
+  3 replicates for main and the head, with C in the same window.

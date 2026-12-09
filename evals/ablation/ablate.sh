@@ -86,8 +86,8 @@ REV="${1:-HEAD}" REPS="${2:-3}" JOBS="${JOBS:-6}" CONDS="${CONDS:-A C X}"
 LABEL="${LABEL:-$(basename "$WORK")}"
 SHA="$(git -C "$REPO" rev-parse --verify "$REV^{commit}")"
 TASKS="${TASKS:-$(python3 -c 'import json,sys; print(" ".join(json.load(open(sys.argv[1]))))' "$SUITE/tasks.json")}"
-for c in $CONDS; do case $c in A | C | X) ;; *)
-  echo "unknown condition $c (A, C, X)" >&2
+for c in $CONDS; do case $c in A | C | X | P) ;; *)
+  echo "unknown condition $c (A, C, X, P)" >&2
   exit 2
   ;;
 esac; done
@@ -119,14 +119,15 @@ if [ ! -d "$WORK/fixture/.git" ]; then
   fi
 fi
 
-# A: the stack at REV. C and X: the same plugin with skills/ emptied (X differs only in effort).
+# A: the stack at REV, prompt starts with /yastack. P: the same plugin with a plain prompt
+# (exploratory). C and X: the same plugin with skills/ emptied (X differs only in effort).
 for cond in $CONDS; do
   dir="$WORK/variants/$cond"
   [ -d "$dir" ] && continue
   mkdir -p "$dir.tmp"
   git -C "$REPO" archive "$SHA" | tar -x -C "$dir.tmp"
   rm -rf "$dir.tmp/evals"
-  [ "$cond" = A ] || rm -rf "$dir.tmp/skills"/*
+  case $cond in A | P) ;; *) rm -rf "$dir.tmp/skills"/* ;; esac
   mv "$dir.tmp" "$dir"
 done
 

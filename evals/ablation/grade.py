@@ -161,7 +161,7 @@ def audit(events, cond):
                             external.add(path)
     yastack_skills = [s for s in skills if s.startswith("yastack:") or s in KNOWN_SKILLS]
     leaks = []
-    if cond != "A":
+    if cond not in ("A", "P"):
         if yastack_skills:
             leaks.append(f"yastack skill call in {cond}: {yastack_skills}")
         inside = [o for o in opened if o.split("/")[1:2] and o.split("/")[1] in KNOWN_SKILLS]
