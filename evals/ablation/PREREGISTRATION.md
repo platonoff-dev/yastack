@@ -194,3 +194,13 @@ batches, so it misses this. From now on:
   the model loads on its own) does in sessions where the user never types `/yastack`.
 - Exploratory: reported, not part of the keep rule or the final validation. Run on the dev suite at
   3 replicates for main and the head, with C in the same window.
+
+## Amendment, 2026-12-09 02:50, second held-out suite
+
+- **heldout2** (`suites/heldout2/`, 6 tasks, another project): written by a fresh subagent after
+  the stack changes, without reading the stack, the other suites, or the tuning session's notes.
+  The tuning session has not read it. It replaces the first held-out suite as the blind check for
+  the post-validation head, because the first one was diagnosed after its validation.
+- Run once: head `752f47f` against main `71b2048`, both A at 4 replicates, concurrent, plus C at 3.
+  Success means not REGRESS and CHEAPER or BETTER, as in the final validation. No stack change
+  follows from it; the result is reported as is.

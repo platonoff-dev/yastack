@@ -225,3 +225,17 @@ main's score at the final head's cost.
 
 Not measured: Codex and Antigravity; skills that the page names but no task loads; whether the
 shortened descriptions still trigger on real users' phrases.
+
+### After the validation
+
+- **Effort medium reverted (E10).** Against `ad0ad42` in the same time window, the page at effort
+  `high` scored higher on dev, dS +0.11 [+0.03, +0.20], at cost 1.14 [1.11, 1.17]. On the hard
+  suite it was dS +0.19 [+0.00, +0.38] at cost 1.38. The resulting head (`752f47f` and later,
+  with the same `skills/`) against main: dev dS +0.20 [+0.13, +0.27], cost 0.32 [0.29, 0.34].
+  Hard suite: dS +0.25 [+0.12, +0.38], cost 0.48. The diagnosis of `h1` motivated this change, so
+  held-out is no longer blind for it, and the head was not re-run there.
+- **Plain prompt with the plugin installed (exploratory P).** In 60 runs across main and the
+  head, the model never loaded a skill on its own, and the bug class was never found (`bug` 7, as
+  bare). The sessions still cost more than bare in the same window: main 1.18, head 1.13 and 1.17.
+  A measurement branch that makes every skill user-only (`601d1a5`, not merged) brought that to
+  1.03. The skill listing is what plain sessions pay for.
