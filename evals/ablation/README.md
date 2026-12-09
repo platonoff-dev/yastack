@@ -93,7 +93,8 @@ It needs `claude` and a logged-in `codex` (the judge).
 ## Results, 2026-12-04, yastack `a1afde1`
 
 Score out of 10: hidden probes (6), a regression test that fails on the base (1), no stray files
-(1), blinded Codex judge (2). Raw grades are in `results-2026-12-04.json`.
+(1), blinded Codex judge (2). Raw grades are in `results-2026-12-04.json` on branch
+`eval-results-2026-12-08`.
 
 | Task | Cond | Scores | Median | Median cost | Median time |
 | --- | --- | --- | --- | --- | --- |
@@ -128,7 +129,8 @@ it claims", not as a general effect size.
 ## Rerun, 2026-12-05, after merging principles and rebalancing `stretch`
 
 Same harness, new text: 4 principles merged or removed, and `stretch` now builds depth on the
-asked behavior and lists new surface as proposals. Raw grades are in `results-2026-12-05.json`.
+asked behavior and lists new surface as proposals. Raw grades are in `results-2026-12-05.json` on branch
+`eval-results-2026-12-08`.
 
 | Task | A | B | C | A median cost | A median time |
 | --- | --- | --- | --- | --- | --- |
@@ -143,7 +145,8 @@ three `code-review` passes) although the prompt forbade pushing. Again, no B run
 
 ## Scope task and review-before-handback, 2026-12-05
 
-Raw grades are in `results-2026-12-05b.json`.
+Raw grades are in `results-2026-12-05b.json` on branch
+`eval-results-2026-12-08`.
 
 **csv** (tempts breadth). Medians A 9, B 9, C 9. A cost $1.49 against $0.22, and took 224 s
 against 37 s. Every run in every condition passed all three scope probes: no run added `json`,
@@ -163,7 +166,8 @@ features it ties a bare session at 4 to 7 times the cost.
 The stack was rewritten to follow Anthropic's "Unhobbling agent harnesses" advice and every change
 was screened on the dev suite under the cost-aware rule in `PREREGISTRATION.md` (amendments of
 2026-12-08 and 2026-12-09). `experiments.tsv` has one row per change tried. Raw grades are in
-`results/2026-12-08/`. Model `claude-opus-5-5` through `claude -p`; Claude Code only.
+`results/2026-12-08/` on branch
+`eval-results-2026-12-08`. Model `claude-opus-5-5` through `claude -p`; Claude Code only.
 
 **Baseline** (main `71b2048`, A at 4 replicates, C and X at 3). Bare X (effort `xhigh`) scored the
 same as bare C (effort `high`) on every dev task at 1.86 times the cost, so raising effort did not
