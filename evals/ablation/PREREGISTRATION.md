@@ -220,3 +220,15 @@ batches, so it misses this. From now on:
 - Added 03:32, after the preregistered heldout3 result was read: `ad0ad42` (effort medium) at 4
   replicates and bare X at 3 on heldout3, with a second head batch at 4 in the same window.
   Information on the effort question only; no stack change follows from it.
+
+## Amendment, 2026-12-09 04:10, fourth held-out suite settles two open choices
+
+- **heldout4** (`suites/heldout4/`, 6 tasks, another project): written by a fresh subagent; not read
+  by the tuning session.
+- Two choices have conflicting evidence: effort `medium` (`ad0ad42`) against `high` (head
+  `752f47f`), and the narrow bug-scope sentence (`325930a`) against the head. Run once,
+  concurrently, each A at 4 replicates: main `71b2048`, head, `ad0ad42`, `325930a`; plus C at 3.
+- Rule: a candidate replaces the head on the branch if, on heldout4, it is not REGRESS against the
+  head, it is CHEAPER or BETTER against the head, and it is not REGRESS against main. If both
+  qualify, the one with the higher dS against the head is adopted alone, because their combination
+  is untested. Head against main is reported as a further blind check.
