@@ -207,3 +207,13 @@ batches, so it misses this. From now on:
 - Added 02:56, before running: `ad0ad42` (the page at effort medium) and bare X on heldout2 at 4
   and 3 replicates, with a second head batch at 4 in the same window. Information on the effort
   question only; no stack change follows from it.
+
+## Amendment, 2026-12-09 03:20, third held-out suite
+
+- **heldout3** (`suites/heldout3/`, 5 tasks, another project): written by a fresh subagent after
+  heldout2's result, without reading the stack, the other suites, or the tuning notes; not read by
+  the tuning session.
+- Run once, concurrently: main `71b2048`, head `752f47f`, and candidate narrow `325930a`, each A at
+  4 replicates, plus C at 3. The branch head is whichever of `752f47f` and `325930a` the dev rule
+  keeps (decided before heldout3 results are read). It is judged against main as in the final
+  validation. The other arm is reported as information only.
