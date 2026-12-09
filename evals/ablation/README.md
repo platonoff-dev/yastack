@@ -267,3 +267,21 @@ them, and each comparison below was preregistered before it ran.
   against `high` is mixed: dev, hard, and the first held-out favored `high`; heldout2 (cost 0.87 at
   equal score) and heldout3 (dS +0.15 [+0.05, +0.30], cost 0.85) favored `medium`. The branch
   keeps `high`, as the dev rule decided.
+
+### Fourth held-out suite and the final head
+
+heldout4 (6 tasks, blind) settled two open choices under a rule preregistered before it ran
+(amendment 04:10). Effort `medium` was cheaper than the head (0.85) but scored lower (dS -0.17
+[-0.29, -0.04]) and regressed against main on one task, so the page stays at `high`. The narrow
+bug-scope sentence ("changes beyond the same mistake are proposals") scored higher than the head
+(dS +0.17 [+0.04, +0.29]) at the same cost and was adopted. The head itself was CHEAPER than main
+there (0.41, dS +0.00); bare C regressed against main (`m1` -1, `m3` -1).
+
+Final head `1ee17c6` against main, same time window, 4 replicates each:
+
+| Suite | dS [90% CI] | Cost ratio [90% CI] | Verdict |
+| --- | --- | --- | --- |
+| dev | +0.42 [+0.30, +0.56] | 0.33 [0.31, 0.34] | BETTER+CHEAPER |
+| hard | +0.07 [-0.17, +0.26] | 0.41 [0.37, 0.46] | CHEAPER |
+| heldout4 (as `325930a`, same `skills/`) | +0.17 [+0.04, +0.29] | 0.40 [0.37, 0.43] | BETTER+CHEAPER |
+| heldout3 (as `325930a`, information, read after the dev decision) | +0.15 [+0.05, +0.25] | 0.41 [0.39, 0.44] | BETTER+CHEAPER |

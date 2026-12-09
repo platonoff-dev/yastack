@@ -41,3 +41,5 @@ E11c	04:21	narrow on heldout4 vs head, same window (preregistered rule); adopted
 E12	04:21	effort medium on heldout4 vs head, same window (preregistered rule)	medium is cheaper at equal score	ad0ad42	m-med vs m-head	4 vs 4	-0.17 [-0.29,-0.04]	0.85 [0.81,0.90]	CHEAPER	REJECT (REGRESS vs main: m6 -1)	vs head: CHEAPER 0.85 but dS -0.17 [-0.29,-0.04]
 M1	04:21	BLIND heldout4: head 752f47f vs main	-	752f47f	m-head vs m-main	4 vs 4	+0.00 [-0.17,+0.17]	0.41 [0.39,0.44]	CHEAPER	PASS (CHEAPER)	bare C REGRESS vs main here (m1 -1, m3 -1)
 M2	04:21	heldout4 info: bare C vs main	-	71b2048	m-C:C vs m-main	3 vs 4	-0.19 [-0.33,-0.06]	0.36 [0.33,0.39]	REGRESS	info	-
+V1	04:53	FINAL HEAD 1ee17c6 vs main on dev, same window	final head beats main	1ee17c6	v-dev-head vs v-dev-main	4 vs 4	+0.42 [+0.30,+0.56]	0.33 [0.31,0.34]	BETTER+CHEAPER	PASS	push +1 (narrow), perf +1, comments +0.84
+V2	04:53	FINAL HEAD 1ee17c6 vs main on hard, same window	-	1ee17c6	v-hard-head vs v-hard-main	4 vs 4	+0.07 [-0.17,+0.26]	0.41 [0.37,0.46]	CHEAPER	PASS (CHEAPER)	-
