@@ -1,18 +1,17 @@
 ---
 name: principles
-description: "Index of short engineering rules (principles), each with the condition it applies under. Load it when the user names a principle, or when non-trivial work involves debugging, a second failed fix, refactoring, designing types, state, or APIs, retry-safe operations, a migration, writing tests, measuring perf or eval results, checking work before calling it done, or delegating to subagents. Skip it for one-line edits and plain questions."
+description: "Index of short engineering rules with conditions. Load when the user names a principle or non-trivial work involves debugging, refactoring, design, migrations, tests, perf, or delegation."
 ---
 
 # Principles
 
 A principle is a short rule with a condition. Each one lives in its own file next to this one. This file is the index.
 
-Other skills and playbooks name a principle as the `<name>` principle. Its file is `<name>.md` in this skill's base directory, linked below. Read it from there. Never resolve a principle path relative to another skill or to the working directory.
+Other skills name a principle as the `<name>` principle. Its file is `<name>.md` in this skill's base directory, linked below. Read it from there. Never resolve a principle path relative to another skill or to the working directory.
 
 - Each line below is the principle: a condition and its rule. Apply the rule whenever its condition holds. Open the file for the full pattern when the decision is non-trivial or a step names the principle.
-- The user names a principle, or a skill or playbook step you are on names the `<name>` principle → read its file, even if its condition looks unmet.
+- The user names a principle, or a skill step you are on names the `<name>` principle and its condition holds → read its file.
 - A condition can start to hold mid-task, such as a second failed fix or a number you are about to measure. Read the principle then.
-- In your reply, name each principle that shaped a decision and the choice it changed. Cite only principles whose file you read this session.
 - A principle is a file, not a skill. A brief that needs a principle names it as the `<name>` principle and tells the subagent to load the `principles` skill and read it.
 
 ## Core

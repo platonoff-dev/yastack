@@ -1,0 +1,9 @@
+The alert is not a bug. Frost alerts and the daily report look at different temperatures.
+
+`daily` shows the air temperature the logger measures, so hill's low on 2026-01-20 really is 1.2 °C.
+
+`alerts` (gauge/alerts.py) does not compare the air low with 0 °C. It estimates the grass minimum as the air low minus the station's `grass_offset`, because grass cools faster than the air on clear nights, and raises `frost` when that estimate is at or below 0 °C.
+
+Hill has no `grass_offset` in stations.json, so `load_stations` in gauge/stations.py uses `DEFAULT_GRASS_OFFSET`, which is 1.5. The estimate is 1.2 - 1.5 = -0.3 °C, which is at or below 0, so the alert fires. Kew sets `grass_offset: 0.8`, so its low of 1.6 that day gives 0.8 and no alert.
+
+If 1.5 is too much for hill, set a measured `grass_offset` for it in stations.json. I didn't change any files.

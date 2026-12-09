@@ -1,0 +1,4 @@
+[budget] Add the budget command
+
+Shows the hours each project used against a budget given on the
+command line, and marks the projects that went over.

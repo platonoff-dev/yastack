@@ -1,5 +1,0 @@
-{
- "bug": "Bug report: a log with three 20-minute entries for project `acme` makes `python3 -m tally report LOG` print `acme 0.99h`. It should print `1.00h`. Fix it.",
- "feature": "Add a `--by day` option to `python3 -m tally report` that prints hours per calendar day instead of per project. Keep per-project output as the default.",
- "csv": "Add a `--format csv` option to `python3 -m tally report` that prints the report as CSV with the header `project,hours`. Keep the text output as the default."
-}

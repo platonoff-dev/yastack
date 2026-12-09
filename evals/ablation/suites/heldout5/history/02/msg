@@ -1,0 +1,4 @@
+alerts: add the alerts command
+
+Frost, gale and heavy rain days. Frost compares an estimated grass minimum
+with 0 °C, using the grass_offset of each station.

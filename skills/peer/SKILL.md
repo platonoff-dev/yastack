@@ -1,6 +1,6 @@
 ---
 name: peer
-description: Run a brief on a model from another vendor (Codex, Claude Code, or Antigravity CLI) and report which model ran. Use when a step needs a judge, reviewer, or panel seat from a different vendor than the current host, or when the user asks for a second opinion from another model.
+description: "Run a brief on another vendor's model (Codex, Claude Code, or Antigravity CLI). Use for a cross-vendor judge or reviewer, or when the user wants a second opinion."
 ---
 
 # Peer

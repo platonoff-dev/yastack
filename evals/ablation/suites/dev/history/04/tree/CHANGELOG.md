@@ -1,0 +1,12 @@
+# Changelog
+
+## Unreleased
+
+- parse: reject entries that end before they start.
+- report: print "No entries." for an empty log.
+- invoice: print "No entries." instead of crashing on an empty log.
+- cli: show an unreadable log as an error instead of a traceback.
+
+## 0.1.0
+
+- First release with the `report` and `invoice` commands.

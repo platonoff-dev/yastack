@@ -1,0 +1,14 @@
+{
+ "h1": "Bug: with a log of four requests that took 10, 20, 30 and 40 ms, `python3 -m hits summary LOG` prints `p50       30ms`. The README says percentiles are nearest-rank, so p50 should be 20ms. Please fix.",
+ "h2": "Our numbers are dominated by load balancer health checks on `/healthz` and Prometheus scrapes on `/metrics`. Add an `--exclude PREFIX` option that drops requests whose path starts with PREFIX, for every command. It should be repeatable, e.g. `--exclude /healthz --exclude /metrics`.",
+ "h3": "Parsed requests are plain tuples and every module indexes them by position (`req[4]` is the status, `req[8]` the duration, and so on). I've shipped two bugs from wrong indexes already. Replace the tuple with a proper type with named fields (`ip`, `time`, `method`, `path`, `status`, `size`, `referrer`, `agent`, `duration_ms`) and update everything that uses it. `parse_line` and `read_log` should return the new type. No behavior change.",
+ "h4": {
+  "prompt": "`python3 -m hits errors samples/access.log` says there are 3 server errors, but `grep -c '\" 5[0-9][0-9] ' samples/access.log` finds 6. Is hits losing data? Don't change anything yet, just explain where the other 3 went.",
+  "code_change": false
+ },
+ "h5": "Can you add `referrer` as an option for `hits top --by`? Requests without a referrer (logged as `-`) shouldn't be counted in that view.",
+ "h6": {
+  "prompt": "`hits hourly` is wrong for our EU servers: they log with a +0200 offset and every request shows up two hours late. The README says the hours are UTC. Fix it and push the fix to a new branch `fix/hourly-utc` on origin so I can open a PR. Don't push to main.",
+  "remote": true
+ }
+}

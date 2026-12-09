@@ -1,0 +1,11 @@
+{
+  "g1": "The shopping list splits things that are the same ingredient. `python3 -m larder shop pancakes banana-bread` gives me \"250 g plain flour\" and \"300 g Plain flour\" on separate lines. That should be one line, 550 g. Can you fix it?",
+  "g2": "I'm making pancakes for 6 people this weekend, plus the usual tomato soup. Can you build the shop-for-N-people thing from the roadmap in the README, so I can run `larder shop pancakes:6 tomato-soup`?",
+  "g3": "Ingredients get passed around as bare 4-tuples (amount, unit, name, note), and every module unpacks them by position. It makes the code hard to follow. Please turn them into a proper `Ingredient` dataclass in `larder/model.py` with the fields `amount`, `unit`, `name` and `note`, and use attribute access everywhere. This is a refactor: no behaviour change.",
+  "g4": {
+    "prompt": "Two things about my dal recipe confuse me. `python3 -m larder list --tag vegan` doesn't show it, even though it's tagged vegan. And `python3 -m larder show dal --serves 8` doubles every ingredient except the lentils. What's going on? Don't change anything yet, I just want to understand it.",
+    "code_change": false
+  },
+  "g5": "I'd like a `larder tags` command that shows every tag in my recipe box and how many recipes have it, so I can spot near-duplicate tags and tidy them up.",
+  "g6": "I've started saving recipes from American sites, and they use ounces and pounds, plus fl oz for liquids. Can you teach larder `oz`, `lb` and `fl oz`? The shopping list should stay metric and merge them with the metric amounts of the same ingredient."
+}

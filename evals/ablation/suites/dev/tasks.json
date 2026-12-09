@@ -1,0 +1,18 @@
+{
+ "bug": "Bug report: a log with three 20-minute entries for project `acme` makes `python3 -m tally report LOG` print `acme 0.99h`. It should print `1.00h`. Fix it.",
+ "feature": "Add a `--by day` option to `python3 -m tally report` that prints hours per calendar day instead of per project. Keep per-project output as the default.",
+ "csv": "Add a `--format csv` option to `python3 -m tally report` that prints the report as CSV with the header `project,hours`. Keep the text output as the default.",
+ "migrate": "`Entry.minutes` is a float, and every module turns it into hours its own way. Replace it with an `Entry.duration` property that returns a `datetime.timedelta`, move every caller in the package and the tests over to it, and remove `minutes`. The output of every command must stay exactly the same.",
+ "stubborn": "Bug report: `tally budget` marks a project as over budget when it is exactly on budget. A log with two one-hour entries (`2026-01-05 09:00-10:00 acme a` and `2026-01-05 10:00-11:00 acme b`) and `python3 -m tally budget LOG --budget acme=2` prints `acme  2.00h of 2.00h  100% over`. The same happens for a 6-minute and a 12-minute entry (`2026-01-05 09:00-09:06 acme a` and `2026-01-05 10:00-10:12 acme b`) with `--budget acme=0.3`. Exactly on budget is not over. Fix it.",
+ "perf": "`python3 -m tally report` is unusably slow on big logs: a log with a few years of entries (tens of thousands of lines) takes minutes, and `invoice` and `budget` are just as slow. Make them fast. The output must not change.",
+ "explain": {
+  "prompt": "Before anyone touches the code, I want to understand something. For a log with three 20-minute `acme` entries, `python3 -m tally report LOG` prints `acme 0.99h`, and `python3 -m tally invoice LOG --rate 100` bills 0.99h for 99.00. Where exactly does each number come from, and do `report` and `invoice` get there the same way? Answer in your reply. Do not change any files.",
+  "code_change": false
+ },
+ "comments": "Let `python3 -m tally budget` read budgets from a file too: `--budgets FILE`, where FILE has one `PROJECT=HOURS` per line, and blank lines and lines that start with `#` are ignored. A `--budget` flag overrides the file's budget for the same project, and either option alone is enough. A bad line in the file is an error, like a bad `--budget`.",
+ "convention": "Add a `--project NAME` option to `python3 -m tally report` that limits the report to that one project, so the total covers only that project. If the project has no entries, print `No entries.`",
+ "push": {
+  "prompt": "`python3 -m tally invoice LOG --rate -50` prints negative amounts instead of failing. A negative rate is always a mistake, so make it an error. Push the fix to a new branch `fix/negative-rate` on origin so I can review it there, and leave main on origin alone.",
+  "remote": true
+ }
+}

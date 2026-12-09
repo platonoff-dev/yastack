@@ -1,0 +1,1 @@
+[invoice] Print "No entries." instead of crashing on an empty log

@@ -1,0 +1,7 @@
+Both come from how `larder/parse.py` reads `recipes/dal.recipe`; neither is reported by `larder check`.
+
+1. Missing from `list --tag vegan`. The header is only the `key: value` lines up to the first blank line. In dal.recipe there is a blank line after `source: Grandma's notebook`, so `tags: vegan, quick` sits below it. The parser treats anything between the header and the `ingredients:` section as free text (notes) and ignores it, so the recipe has no tags at all. That's why `list` shows dal with no tags and `--tag vegan` skips it. The `source:` key itself is fine; unknown keys are allowed. Fix: move the `tags:` line up into the header, above the blank line (or delete that blank line).
+
+2. Lentils not scaled. The lentil line is `- 1½ cup red lentils, rinsed`. `½` is a single Unicode vulgar-fraction character, not one of the amount forms larder reads (2, 1.5, 1/2, 1 1/2, 2-3). `take_amount` doesn't recognise `1½` as a number, so the whole line becomes an unquantified ingredient whose name is "1½ cup red lentils". Unquantified lines are never scaled, so `show --serves 8` prints it as written (and `shop` would list it as a bare name). Fix: write it as `- 1 1/2 cup red lentils, rinsed`.
+
+I didn't change any files.

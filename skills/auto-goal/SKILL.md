@@ -1,6 +1,6 @@
 ---
 name: auto-goal
-description: Keep working until a checkable condition holds. Uses the host harness's goal runner when available (Claude Code headless `/goal`, Antigravity `agy -p`), or drives a bounded self-checking loop in Codex.
+description: "Keep working until a checkable condition holds, via the harness's goal runner (headless `/goal`, `agy -p`) or a bounded self-checking loop."
 ---
 
 # Auto goal

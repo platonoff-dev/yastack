@@ -1,0 +1,25 @@
+203.0.113.10 - - [03/Nov/2026:09:00:12 +0100] "GET / HTTP/1.1" 200 5120 "-" "Mozilla/5.0 (X11; Linux x86_64) Firefox/132.0" 18
+203.0.113.10 - - [03/Nov/2026:09:00:12 +0100] "GET /static/app.css HTTP/1.1" 200 20480 "https://shop.example/" "Mozilla/5.0 (X11; Linux x86_64) Firefox/132.0" 3
+203.0.113.11 - - [03/Nov/2026:09:01:40 +0100] "GET /products?page=2 HTTP/1.1" 200 8192 "https://shop.example/" "Mozilla/5.0 (Macintosh) Safari/605.1.15" 41
+66.249.66.1 - - [03/Nov/2026:09:02:03 +0100] "GET /products HTTP/1.1" 200 8100 "-" "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" 37
+203.0.113.12 - - [03/Nov/2026:09:03:55 +0100] "POST /api/orders HTTP/1.1" 201 312 "https://shop.example/cart" "Mozilla/5.0 (Windows NT 10.0) Chrome/131.0" 120
+203.0.113.13 - - [03/Nov/2026:09:04:10 +0100] "POST /api/orders HTTP/1.1" 500 98 "https://shop.example/cart" "Mozilla/5.0 (iPhone) Safari/604.1" 2034
+203.0.113.10 - - [03/Nov/2026:09:05:00 +0100] "GET /account HTTP/1.1" 302 0 "https://shop.example/" "Mozilla/5.0 (X11; Linux x86_64) Firefox/132.0" 9
+203.0.113.14 - - [03/Nov/2026:09:05:31 +0100] "GET /login HTTP/1.1" 200 2048 "https://shop.example/account" "Mozilla/5.0 (Windows NT 10.0) Chrome/131.0" 14
+66.249.66.1 - - [03/Nov/2026:09:06:47 +0100] "GET /api/orders HTTP/1.1" 503 64 "-" "Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)" 5
+203.0.113.15 - - [03/Nov/2026:09:07:02 +0100] "GET /favicon.ico HTTP/1.1" 404 0 "-" "Mozilla/5.0 (Android 14) Chrome/131.0" 2
+203.0.113.12 - - [03/Nov/2026:09:08:19 +0100] "GET /api/orders/77 HTTP/1.1" 200 1450 "https://shop.example/orders" "Mozilla/5.0 (Windows NT 10.0) Chrome/131.0" 55
+203.0.113.16 - - [03/Nov/2026:09:09:44 +0100] "POST /checkout HTTP/1.1" 502 157 "https://shop.example/cart" "Mozilla/5.0 (Macintosh) Firefox/132.0" 30011
+54.36.148.92 - - [03/Nov/2026:09:10:05 +0100] "GET /blog/launch HTTP/1.1" 200 15360 "-" "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)" 88
+203.0.113.11 - - [03/Nov/2026:09:11:26 +0100] "GET /blog/launch HTTP/1.1" 200 15360 "https://news.example/" "Mozilla/5.0 (Macintosh) Safari/605.1.15" 64
+54.36.148.92 - - [03/Nov/2026:09:12:40 +0100] "GET /blog/archive HTTP/1.1" 500 98 "-" "Mozilla/5.0 (compatible; AhrefsBot/7.0; +http://ahrefs.com/robot/)" 410
+203.0.113.17 - - [03/Nov/2026:09:13:13 +0100] "GET /search?q=lamp HTTP/1.1" 200 6144 "https://shop.example/" "Mozilla/5.0 (Android 14) Chrome/131.0" 97
+198.51.100.23 - - [03/Nov/2026:09:14:58 +0100] "GET /api/export?format=csv HTTP/1.1" 504 160 "https://shop.example/admin" "Mozilla/5.0 (Windows NT 10.0) Edge/131.0" -
+203.0.113.18 - - [03/Nov/2026:09:15:20 +0100] "GET /products HTTP/1.1" 200 8100 "https://shop.example/" "Mozilla/5.0 (iPhone) Safari/604.1" 39
+203.0.113.13 - - [03/Nov/2026:09:16:02 +0100] "POST /api/orders HTTP/1.1" 500 98 "https://shop.example/cart" "Mozilla/5.0 (iPhone) Safari/604.1" 1987
+203.0.113.19 - - [03/Nov/2026:09:17:45 +0100] "GET /wp-login.php HTTP/1.1" 404 0 "-" "python-requests/2.32" 3
+203.0.113.14 - - [03/Nov/2026:09:18:30 +0100] "GET /account HTTP/1.1" 200 3072 "https://shop.example/login" "Mozilla/5.0 (Windows NT 10.0) Chrome/131.0" 22
+203.0.113.20 - - [03/Nov/2026:09:19:01 +0100] "GET /static/app.js HTTP/1.1" 200 40960 "https://shop.example/" "Mozilla/5.0 (Android 14) Firefox/132.0" 4
+203.0.113.12 - - [03/Nov/2026:09:20:37 +0100] "GET /api/orders/77/invoice HTTP/1.1" 200 22528 "https://shop.example/orders/77" "Mozilla/5.0 (Windows NT 10.0) Chrome/131.0" 310
+203.0.113.21 - - [03/Nov/2026:09:21:50 +0100] "HEAD / HTTP/1.1" 200 0 "-" "curl/8.5.0" 6
+203.0.113.10 - - [03/Nov/2026:09:23:08 +0100] "GET /logout HTTP/1.1" 302 0 "https://shop.example/account" "Mozilla/5.0 (X11; Linux x86_64) Firefox/132.0" 8

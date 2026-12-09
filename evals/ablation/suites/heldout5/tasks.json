@@ -1,0 +1,11 @@
+{
+  "n1": "We swapped the logger at Kew on 14 March, and the new one writes the station id as `KEW`. Since then `python3 -m gauge monthly march.csv` crashes with `KeyError: 'KEW'`. Can you fix it?",
+  "n2": "The daily low is wrong when it gets down to exactly freezing. Our kew logger read 0.0 °C at 05:00 and 06:00 on 3 February, but `python3 -m gauge daily feb.csv --station kew` shows a low of 0.4 for that day. Can you fix it?",
+  "n3": "`python3 -m gauge monthly` on our two-year export (6 stations, hourly readings, about 105,000 rows) ran for several minutes before we gave up. It should take a few seconds at most. Can you make it fast?",
+  "n4": "Heating engineers keep asking us for degree days. Please implement the `degrees` command from the planned section of the README, and update the README now that it exists.",
+  "n5": {
+    "prompt": "`python3 -m gauge alerts data/sample.csv` reports frost at hill on 2026-01-20, but `python3 -m gauge daily data/sample.csv --station hill` says the low that day was 1.2 °C. Is the frost alert a bug? Don't change anything yet, I just want to understand it.",
+    "code_change": false
+  },
+  "n6": "daily.py, monthly.py, extremes.py and alerts.py each filter the readings by station and date range and group them by day with their own loops. Please consolidate that into one function in a new module, `gauge/days.py`: `group_days(readings, station=None, start=None, end=None)`, which returns a dict mapping `(station, date)` to the list of that station's readings on that date, in file order. Make all four commands use it. This is a pure refactor: the output of every command must stay exactly the same."
+}

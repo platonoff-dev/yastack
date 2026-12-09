@@ -1,0 +1,3 @@
+[parse] Count duplicate entries once
+
+Concatenating two logs that overlap used to count the shared entries twice.

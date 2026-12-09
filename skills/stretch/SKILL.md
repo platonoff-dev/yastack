@@ -1,6 +1,6 @@
 ---
 name: stretch
-description: Treat a stated target as the floor, not the finish. Before you design, estimate how far the result could go (work that need not run at all, a speed-of-light bound, the whole bug class, the asked feature done the way an expert would), then climb toward it in verified commits. Use when a perf goal, bug fix, or feature names what to reach, or when the user asks to push further or see how far it can go.
+description: "Treat a stated target as the floor: estimate how far the result could go, then climb in verified commits. Use when a task names a target or the user says push further."
 ---
 
 # Stretch
@@ -9,7 +9,7 @@ The number in the task is a guess about what is possible. "Make it 2x faster" us
 
 Stretch the outcome, not the diff. Every kept change still needs its own evidence, and the smallest change that reaches each new level wins. Stretch goes deep on what was asked, never wide: new surface and changed behavior the user did not ask for are proposals, not commits.
 
-Load the `principles` skill before step 1. Step 1 names the `explain-the-number` and `attack-the-premise` principles.
+Step 1 names the `explain-the-number` and `attack-the-premise` principles. Load the `principles` skill to read one only when you want its full pattern.
 
 ## 1. Find the ceiling before you design
 
@@ -54,7 +54,7 @@ Meeting the user's number is never a reason on its own. A ceiling that only hold
 
 ## Report
 
-Add these lines to the reply of the playbook or task you are on:
+Add these lines to the reply of the task you are on:
 
 - The target that was asked, and the commit that meets it on its own.
 - The final result.
