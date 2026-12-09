@@ -217,3 +217,6 @@ batches, so it misses this. From now on:
   4 replicates, plus C at 3. The branch head is whichever of `752f47f` and `325930a` the dev rule
   keeps (decided before heldout3 results are read). It is judged against main as in the final
   validation. The other arm is reported as information only.
+- Added 03:32, after the preregistered heldout3 result was read: `ad0ad42` (effort medium) at 4
+  replicates and bare X at 3 on heldout3, with a second head batch at 4 in the same window.
+  Information on the effort question only; no stack change follows from it.
