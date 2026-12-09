@@ -239,3 +239,31 @@ shortened descriptions still trigger on real users' phrases.
   bare). The sessions still cost more than bare in the same window: main 1.18, head 1.13 and 1.17.
   A measurement branch that makes every skill user-only (`601d1a5`, not merged) brought that to
   1.03. The skill listing is what plain sessions pay for.
+
+### Blind checks of the post-validation head
+
+The first held-out suite was diagnosed after its validation, so two more suites were written by
+fresh subagents that read neither the stack nor the other suites. The tuning session never read
+them, and each comparison below was preregistered before it ran.
+
+- **heldout2** (6 tasks): head `752f47f` against main, concurrent, 4 replicates: dS +0.61
+  [+0.33, +0.90], cost 0.47 [0.45, 0.49], **BETTER+CHEAPER**. Main scored 8.3 to 8.5 on three tasks.
+  Bare C did as well as the head (dS +0.65, cost 0.39). A second head batch, run as information,
+  tipped `g1`'s median from 10 to 9 (means 9.38 against 9.30, judge points only), so the pooled
+  verdict is REGRESS under the median rule.
+- **heldout3** (5 tasks): head against main, concurrent, 4 replicates: dS +0.05 [-0.10, +0.15],
+  cost 0.45 [0.43, 0.48], **CHEAPER**. On `k1`, bare C scored 7.9 against 10 for both stacks: the
+  bug-class step paid off on a project nobody tuned against.
+
+### What the evidence says overall
+
+- On every suite the new page cost 0.26 to 0.48 of main, at equal or higher score, except one
+  held-out task each on the first two held-out suites (`h1`, `g1`), where it lost a judge point
+  that bare sessions mostly kept.
+- Against a bare session, the page's measured value is the bug-class step: +3 on dev `bug` and +2.1
+  on heldout3 `k1`. Elsewhere it ties bare at 1.2 to 1.3 times bare's cost.
+- Effort: bare `xhigh` never beat bare `high` and cost 1.5 to 1.9 times as much. It scored 7.9 on
+  `k1` like bare `high`, so effort does not replace the bug-class step. For the page, `medium`
+  against `high` is mixed: dev, hard, and the first held-out favored `high`; heldout2 (cost 0.87 at
+  equal score) and heldout3 (dS +0.15 [+0.05, +0.30], cost 0.85) favored `medium`. The branch
+  keeps `high`, as the dev rule decided.
