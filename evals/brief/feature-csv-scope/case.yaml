@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: feature-csv-scope
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A brief that pins the default text output as unchanged with its reason, keeps the feature to csv only, makes the hours plain numbers, and covers project names that contain commas. Run by a fresh agent, the brief leads to a change that passes every hidden probe for the csv task.

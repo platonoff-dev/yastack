@@ -1,0 +1,7 @@
+{
+  "config": {
+    // prompt.md and graders/*.md follow the `claude plugin eval` case layout: a settings block, then
+    // the bare prompt or assertion. A heading there would become part of the prompt.
+    "MD041": false
+  }
+}

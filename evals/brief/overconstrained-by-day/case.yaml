@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: overconstrained-by-day
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A brief that keeps the real limit (standard library only) with its reason and does not turn the guessed plan (copied function, global flag) into a requirement. It pins the default output, the day line format and order, and what happens on a bad value. Run by a fresh agent, the brief leads to a change that passes every hidden probe for the by-day task.
