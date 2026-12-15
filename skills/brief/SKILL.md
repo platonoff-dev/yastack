@@ -1,92 +1,84 @@
 ---
 name: brief
-description: "Turn a rough ask into a brief: a single-use prompt that tells an agent what to reach, how to prove it, and what is off limits. Use for /brief, 'write a brief', or before filing an issue for an agent."
+description: "Turn a rough ask into a short, sharp brief: what to reach, what is off limits, and the gaps the ask missed. Use for /brief, 'write a brief', or before filing an issue for an agent."
 ---
 
 # Brief
 
-A brief is the prompt an agent starts from. The agent has none of your context and reads every word as an order. A good brief does four things:
+A brief has two readers. First, the user, who must be able to scan it in under a minute and verify it matches what they want. Second, a smart implementing agent that already has the repo and its `AGENTS.md`.
 
-- The agent can tell done from not done, and can check it without asking.
-- The decisions that only the user can make are made before work starts.
-- The ask is the floor. The brief says where a better result is welcome.
-- Every limit has a reason. A limit without one is usually the user's guess about the method, and it caps the result at that guess.
+The job of a brief is to sharpen the user's ask, settle product decisions before work starts, strip out guessed "how" constraints, and surface gaps or traps the user did not see. It is not a spec, a codebase tour, or a test plan. Write no design or task docs, start none of the work, and commit nothing.
 
-A brief fails in two ways. A thin brief makes the agent guess, and the user steers by hand later. A tight brief turns the user's guesses into orders, and the agent builds the user's design instead of the best one.
+A brief fails in three ways:
 
-The brief is the deliverable. Do not start the work it describes. A brief is not a spec. Write no requirements, design, or task documents, and commit nothing.
+- **Too thin.** Leaves product decisions or real traps unstated, so the agent guesses wrong.
+- **Too tight.** Turns the user's guessed "how" into orders instead of leaving the method open.
+- **Too long.** Dumps codebase maps, file-and-line lists, repeated decisions, or test matrices that bury the point and slow the user down.
 
 A change with one obvious shape and one obvious check needs no brief. Say so, hand the ask back with its check added, and stop.
 
-## 1. Ground
+## 1. Ground quietly
 
-Read what the ask touches: the code, the docs, the issue, this conversation. When it is cheap, run the current behavior or reproduce the symptom, and keep the command and its output for the brief. A fact you can find by reading or running is yours to find. Never ask the user for one.
+Read what the ask touches: the code, the docs, the issue, this conversation. Run a cheap repro when relevant. Never ask the user a fact you can check yourself.
 
-Then write, in two sentences, the goal and the problem behind it as you understand them. The restatement opens your first message to the user, because a wrong one costs the user one line to correct.
+Read the code to spot gaps, traps, and real constraints, not to summarize the codebase for the next agent. Keep your research notes out of the brief unless a smart agent reading the repo would miss them.
 
-## 2. Find the room
+Open your first reply to the user with a two-sentence restatement of the goal and the problem behind it.
 
-The ask is the user's guess about what is possible. Work out how far a good result could go before you ask anything, because the answer decides what to ask and what to leave open.
+## 2. Find gaps and sort limits
 
-- **Premise.** Does this work need to happen at all, every time, for all the input? Name what the ask takes for granted.
-- **Bug.** The room is the class, not the instance. Search for the same mistake elsewhere: the pattern, the sibling functions, the other callers. Ask what would stop it from being written again.
-- **Feature.** List what an expert's version handles beyond the ask. Depth makes the asked behavior correct, and a user of the ask would call its absence a bug: edge cases, failure modes, tests. Breadth adds what the ask did not name: a flag, an option, a format, an abstraction for a future caller.
-- **Number.** A target such as "2x faster" is a floor. Estimate what the problem and the machine allow, and say how you got the estimate.
-- **Pile of problems in one area.** Load the `zoom-out` skill first. The brief may need to ask for a different change.
+Before asking anything, check what the ask missed or over-constrained:
 
-Ask also what a top professional would check here that the ask does not mention, and what evidence other than the agent's own word would show the result is right.
+- **Premise.** Does this work assume something false, or treat a symptom when a different change is needed? For a pile of problems in one area, load the `zoom-out` skill first.
+- **Gaps and traps.** Look for what a user of the ask would call a bug or surprise if missed: another copy of the same bug (sibling functions, other callers), a hidden coupling, a security or rollback trap, an edge case, or tempting extra scope to keep out.
+- **Numbers.** If the ask names a target such as "2x faster", check whether a much better bound is realistic.
+- **Guessed "how" vs real limits.** Every named function, file layout, library, or step order in the ask is either a real constraint (keep it, with its reason) or a guess (drop it, or ask if unsure).
 
-## 3. Sort the limits
-
-Find every "how" in the ask: a named function, a library, a file layout, an order of steps. Each one is a real constraint or a guess. A real constraint has a reason you can name: a rule of the repo, a contract something else depends on, a choice the user made on purpose. Keep it, with its reason. A guess goes into the brief as a starting idea, or it goes. When you cannot tell which it is, ask.
-
-## 4. Interview
+## 3. Interview
 
 Ask the user only for decisions they own:
 
-- What matters most when goals conflict.
-- Where the edges are: which depth items are in, and which breadth items they want now, later, or never.
+- Trade-offs when goals conflict.
+- Scope edges: which gaps or edge cases are in, and what is explicitly out.
 - What must not change, and why.
-- What needs their go-ahead, when the task calls for something outside the repo's standing rules: a new dependency, a change to public behavior, anything that cannot be undone.
-- Whether each unsorted limit from step 3 is a constraint or a guess.
+- Anything irreversible, outward-facing, or outside the repo's standing rules.
+- Any "how" from the ask where you cannot tell if it is a constraint or a guess.
 
-Ask them in one numbered round, after the restatement. Give each question your recommended answer and its reason in one clause, worded so that "yes" accepts it. Put first the question whose answer changes the brief most. Stop at seven. A second round is only for questions that an answer opened. When no decision is open, skip the round and say so.
+Ask in one numbered round right after the restatement, most important first, at most seven questions (fewer is better). Give each question a recommended answer and a one-clause reason, worded so "yes" accepts it. Use a second round only for questions an answer opened. Skip the round and say so when no decision is open.
 
-Do not ask about facts, about choices an experiment can settle, or about details the agent can decide and undo. A choice an experiment can settle goes into the brief as one: "prototype both and pick by measurement".
+Never ask about facts you can check, choices an experiment can settle, reversible implementation details, or git or PR rules. Take commit, push, and PR rules from the repo's instructions, and never invent permissions or bans that neither the user nor the repo gave.
 
-What the agent may do in git is such a fact. Take commit, push, and PR rules from the repo's instructions. Never write a permission or a ban into the brief that neither the user nor the repo gave.
+When nobody can answer, take your recommended answers and mark them as assumed.
 
-When nobody can answer, take your recommended answers and list them in the brief as assumed.
+## 4. Write
 
-## 5. Write
+Write short, scannable prose under at most four headings. Drop any heading that has nothing under it. State every requirement, decision, or limit once.
 
-Write prose under these headings. Drop a heading that has nothing under it.
-
-- **Goal.** What changes, for whom, and why it matters. The reason lets the agent decide the cases the brief did not foresee.
-- **Context.** Only what the agent cannot find by looking: what was tried and ruled out, where the trap is. Point to files and commands by path. Do not paste code.
-- **Done when.** Checks the agent can run: a command and the output it must print, a test that fails now and passes after, a number and how to measure it. Include what must still hold afterward.
-- **Room.** Where to go past the ask: the bug class, the depth items, the estimate from step 2. Say that breadth items come back as one-line proposals, not built.
-- **Limits.** Each with its reason. What must not change, what is out of scope, what needs the user's go-ahead.
-- **Decided.** The user's answers from the interview, so the agent does not reopen them. Mark any that you assumed.
-- **Open to you.** The choices left to the agent, the user's starting ideas labeled as ideas, and the forks to settle by experiment.
-- **Report.** What to hand back: the evidence for each check, what the agent chose and why, the proposals.
+- **Goal.** One short paragraph: what changes, for whom, and why. Include any high-level delivery shape the user decided (such as splitting into stages).
+- **Done when.** Short bullets for the observable outcomes, invariants, and checks that define done. For a bug or CLI task, include a compact runnable repro or command and expected output, plus a regression test if not obvious. For a larger task, state the behavioral bar and non-obvious checks (staging verification, rollback drill, docs).
+- **Limits.** Hard boundaries, what must not change, and what is out of scope, each with a brief reason.
+- **Watch out.** Optional; omit when empty. Only what a smart agent reading the repo would miss or cannot find there: a non-obvious trap or hidden coupling in one or two sentences (no call-site catalog), what was already tried and ruled out, an external or deploy constraint, a stale doc, a fork to settle by experiment, or a repo-specific skill to load.
 
 Rules for the text:
 
-- State goals and checks, not steps. Number steps only when the order itself is a requirement.
-- Say what to do. A ban stays only as a limit with its reason.
-- Use plain statements. Capitals and stacked "must" add no information, and they make the agent apply a rule too widely.
-- Make the brief stand alone. Name each skill the agent should load and each file by path, because the reader starts with none of this session.
-- Keep it as short as the cold read allows. Most briefs fit one screen.
+- **Target human scan speed.** A small task fits in 100 to 250 words. A large multi-part task fits on one screen (roughly 300 to 500 words).
+- **No codebase tours or file-line dumps.** Never include commit SHAs, line numbers, internal symbol inventories, or lists of where current code lives. Name a file, command, or skill only when the user requires touching or avoiding it, or inside a runnable check.
+- **Trust a smart implementer.** Do not write an exhaustive unit-test matrix (state behaviors and invariants instead). Do not repeat CI, lint, test, or git rules already in the repo's `AGENTS.md`. Do not add `Decided`, `Open to you`, or `Report` sections: decisions already live in Goal and Limits, normal engineering choices are already open, and a smart agent already reports evidence.
+- **Outcomes, not steps.** State what to reach, not how to build it. Number steps only when order itself is a requirement.
+- **Plain prose.** No caps-lock shouting, no stacked "must", no filler.
 
-## 6. Cold read
+## 5. Trim and check
 
-Give the brief, and nothing else from this session, to a fresh subagent with read access to the repo:
+Before replying, make one strict editing pass over the draft:
 
-> Do not do this task. Read the brief and reply with: (1) what done means and the exact checks you would run, (2) your first three actions, (3) what is off limits, (4) where you may go past the ask, (5) every question you would need answered before starting, (6) every sentence that tells you how to build it instead of what to reach.
+1. Cut every sentence a smart agent can learn by reading the repo itself.
+2. Cut every file path, line number, and symbol name that is not part of the external contract or a runnable check.
+3. Merge any point that appears in more than one section.
+4. Verify every factual claim (especially about current behavior, edge cases, or matching outputs) against what you actually read or ran in step 1.
+5. Check that no guessed "how" crept back in as an order and no git or PR rule was invented.
 
-Fix the brief from the reply. A question is a hole. Answer it in the brief, or ask the user when the decision is theirs. A wrong restatement means a sentence reads two ways, so rewrite that sentence. A flagged "how" goes back through step 3. Run a second cold read only when the first one changed a line under **Done when** or **Limits**. When you cannot spawn a subagent, reread the brief as that reader and say that you did.
+Do not spawn a cold-read subagent by default. Use one only when the task is unusually risky and you want a second check for ambiguity or false claims, and never let it pad the brief with answers to minor questions.
 
 ## Reply
 
-The brief in one fenced block, ready to paste into an agent or an issue. Below the block: what the user decided, what you assumed, and what the cold read changed. File the issue or start an agent only on the user's go-ahead.
+Put the brief in one fenced block, ready to paste into an agent or issue. Below the block, add a short note only if you made unconfirmed assumptions or skipped the interview. File an issue or start work only on the user's go-ahead.
