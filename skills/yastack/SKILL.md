@@ -35,5 +35,5 @@ Subagents, reviews, and the other yastack skills cost time and tokens. Use one o
 is large or risky enough to need it: `architect`, `arena`, `interrogate`, `peer`, `blast-radius`,
 `stretch`, `tdd`, `principles`, `figure-it-out`, `auto-goal`, `show-me-your-work`, `swarm`, `how`,
 `why`, `zoom-out`, `recall`, `transcript`, `control-cli`, `control-ui`, `create-verification-skill`,
-`maintain-verification-skill`, `correct`, `reflect`, `sharpen`, `bro`, `unslop-code`,
+`maintain-verification-skill`, `correct`, `reflect`, `brief`, `bro`, `unslop-code`,
 `unslop-comments`.

@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: bug-class-rounding
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A brief that reproduces the symptom with a command, states the rounding rule, asks for a regression test, and sends the agent past the reported instance to the same mistake in tally/invoice.py. Run by a fresh agent, the brief leads to a fix that passes every hidden probe for the bug task.
