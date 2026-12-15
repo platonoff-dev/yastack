@@ -24,7 +24,21 @@ Each case folder follows the layout that `claude plugin eval` reads: `prompt.md`
    The task is `bug`, `csv`, or `feature`, in the order of the cases above.
 5. Grade the brief against `graders/`.
 
-## Results, 2026-12-15
+## Results, 2026-12-15 (after brevity rewrite)
+
+One run for each case on the current `suites/dev` fixture after rewriting `skills/brief/SKILL.md` to target human scan speed (at most four headings, no codebase tours or file-and-line dumps, no default cold-read subagent) and adding a conciseness grader to each case. Writers and executors were fresh Antigravity subagents that read `skills/brief/SKILL.md` by path.
+
+| Measure | Prior skill (Claude) | Without skill (Claude) | Rewritten skill (Antigravity) |
+| --- | --- | --- | --- |
+| Brief-text assertions passed | 25 of 25 (old set) | 20 of 25 (old set) | 26 of 28 (with conciseness graders) |
+| Hidden probes passed after execution | 26 of 26 | 26 of 26 | 26 of 26 |
+| Brief length | 1,392 to 1,569 words | 951 to 1,262 words | 222 to 252 words |
+| Lines added by the executed change | 294 to 456 | 114 to 192 | 147 to 152 |
+
+- All three briefs fit well under one screen (28 to 34 lines, 222 to 252 words) with zero line-number or codebase-tour dumps, and all three executors passed every hidden probe (9/9 bug, 8/8 csv, 9/9 by-day) while adding roughly 2.5x fewer lines than the prior skill.
+- The two missed brief-text assertions were minor: `overconstrained-by-day` kept `No new dependencies.` without stating its reason (`standard library only`), and `bug-class-rounding` relied on `AGENTS.md` and the repro output instead of repeating that the output layout stays unchanged. After these runs, `Limits` was tightened from "each with its reason when not obvious" to "each with a brief reason" (untested in a rerun).
+
+## Earlier baseline, 2026-12-15 (prior skill)
 
 One run for each case, with and without the skill. The writers and the executors were Claude Code subagents that read `skills/brief/SKILL.md` by path. The runs used the fixture and the probes at commit `bd6fe9d`, before the fixture moved to `suites/dev` and gained its history. They were not rerun on the current fixture.
 
