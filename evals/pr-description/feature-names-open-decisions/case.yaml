@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: feature-names-open-decisions
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A one-screen PR description that names the choices #63 left open (the trailing total row, CRLF line endings, what an empty log prints), shows real sample output, names the tests run at HEAD, and asks the reviewer to settle at least one of the choices.

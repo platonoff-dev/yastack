@@ -1,0 +1,3 @@
+[invoice] Reject a negative --rate
+
+A negative rate is always a mistake, so fail before printing negative amounts.
