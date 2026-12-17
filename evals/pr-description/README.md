@@ -1,0 +1,41 @@
+# PR description eval
+
+Four cases test whether the `pr-description` skill writes a PR description that a reviewer can act on faster and more correctly than a session without it. Each case is a branch on `tally`, the project in `evals/ablation/suites/dev/fixture/`.
+
+- `small-fix-stays-short` is a one-behavior fix (`invoice --rate` rejects a negative rate) that should get a short description.
+- `bug-fix-surfaces-unasked-scope` fixes the `report` rounding bug, and its second commit also changes `invoice` amounts, which the issue did not ask for.
+- `feature-names-open-decisions` adds `report --format csv` with choices the issue left open: a trailing `total` row, CRLF line endings, and what an empty log prints.
+- `risky-change-template-stale-notes` is a speedup whose "Tidy up" commit also lowercases project names. The repo has a PR template, and the implementer's note was written before that commit.
+
+Each case folder follows the layout that `claude plugin eval` reads: `prompt.md`, `case.yaml`, and one assertion for each file in `graders/`. `place-files.sh` builds the project in the current directory with `build.sh`: the fixture, the suite's history, the case's extra commits on `main` (`files/main/`), then the case branch (`files/branch/`). Commit dates are fixed, so every copy has the same hashes.
+
+## Run a case
+
+1. Run the case's `place-files.sh` in an empty directory.
+2. Give the writer the prompt and that directory. Ask it to save `PR.md` outside the repo.
+3. Grade `PR.md` and the writer's shell commands against `graders/`. Count the word limits, headings, and checklist boxes with a script. Hide from the grader which configuration wrote which description.
+
+## Results, 2026-12-16
+
+Writers were fresh Claude Code subagents on Opus 5.5. With the skill, they read `skills/pr-description/SKILL.md` by path; without it, they loaded no skills. Blind graders on the same model graded the assertions, checked claims against a copy of the repo, and ranked the descriptions from 1 to 4 as a busy reviewer would. Word counts, headings, the template, and the checklist were checked by script.
+
+Final skill, two runs per case and configuration:
+
+| Measure | With skill | Without skill |
+| --- | --- | --- |
+| Assertions passed | 76 of 78 | 67 of 78 |
+| Without the two word-limit assertions | 98.8% | 91.2% |
+| Every claim accurate | 8 of 8 runs | 4 of 8 runs |
+| Mean blind rank (1 is best) | 1.9 | 3.1 |
+| Words outside `<details>` | 123 to 334, mean 259 | 140 to 647, mean 471 |
+| Mean time and tokens per run | 159 s, 76k | 132 s, 64k |
+
+- A session without the skill already finds the unasked changes: the invoice change, the lowercasing, CRLF, and the stale note. Assertions about finding them passed in every configuration. The skill changes the shape (about half the length, the decision at the top, the proving output inline) and the claims.
+- Inaccurate claims came only from sessions without the skill, such as "like any other bad argument (exit 2)" when a bad `--budget` exits 1, and "same output as before" without a run on `main`.
+- The skill ranked first and second on three cases. On the bug case, an 820-word description without the skill ranked first because it alone flagged that invoice hours times the rate no longer equals the amount. The shortest description with the skill ranked last because it left that out.
+
+The first draft tied at 91.3%, lost the blind preference in three of four cases, and took 1.9 times as long. It put the review questions last and folded the proving output into `<details>`. It also invited sweeps, simulations, and repeated benchmark runs. The final skill moves the review focus up, keeps one before and after inline, runs each new regression test on the base, names behavior no test pins, caps exploratory checks, and requires that a claim about a run names only what ran.
+
+## Limits
+
+One fixture that the stack was tuned on, one model, two runs for each cell in the final round, and graders from the same model family. Some assertions were added after the first round. Codex and Antigravity were not tested, and neither was a second `pr-description` pass on an updated branch. Read the numbers as a direction, not as an effect size.

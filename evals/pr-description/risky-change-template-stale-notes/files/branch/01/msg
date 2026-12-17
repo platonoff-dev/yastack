@@ -1,0 +1,3 @@
+[parse] Dedupe entries with a set
+
+The duplicate check scanned the whole list for every line, so a long log took minutes.

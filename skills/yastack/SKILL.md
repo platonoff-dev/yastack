@@ -29,7 +29,8 @@ it before the next fix.
 - **Refactor or migration:** migrate every site and remove the old name; a grep finds none.
 - **Perf:** measure before and after with one repeatable command; output stays identical.
 - **Investigation:** change no files; answer first, then cite `file:line`.
-- **Push for review:** push only the branch the task names; never the default branch.
+- **Push for review:** push only the branch the task names; never the default branch. Load the
+  `pr-description` skill when opening or updating a PR or MR.
 
 Subagents, reviews, and the other yastack skills cost time and tokens. Use one only when the task
 is large or risky enough to need it: `architect`, `arena`, `interrogate`, `peer`, `blast-radius`,

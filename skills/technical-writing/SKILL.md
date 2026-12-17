@@ -1,6 +1,6 @@
 ---
 name: technical-writing
-description: "Technical-writing standard (Diátaxis, Google style, STE, Global English). Use for /technical-writing or writing docs, RFCs, readmes, PR descriptions, or commits."
+description: "Technical-writing standard (Diátaxis, Google style, STE, Global English). Use for /technical-writing or writing docs, RFCs, readmes, or commits."
 ---
 
 # Technical writing
@@ -89,7 +89,7 @@ Don't mix modes: no reference tables inside a tutorial, no tutorial hand-holding
 ## Voice and repo specifics
 
 - Load the `unslop-prose` skill and apply it to every doc this skill touches. That skill owns the slop-pattern catalog: AI vocabulary, filler, hedging, formatting tells.
-- PR descriptions and commit messages are writing too. Every layer except Diátaxis applies to them. A PR body is a briefing that a reviewer can read in under a minute. Do not paste subagent logs, SHA lists, or metric tables. Link them.
+- Commit messages and PR descriptions are writing too. Every layer except Diátaxis applies to them. For what a PR or MR description holds and how long it runs, load the `pr-description` skill.
 - Product UI strings are not documentation. Use your product's copy guidelines for those.
 - Write real paths. Make every count or tree claim true at the commit that lands it, and include the command that regenerates it.
 

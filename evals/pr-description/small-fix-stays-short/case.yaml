@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: small-fix-stays-short
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A short PR description (a title and a few sentences, no heading scaffold) that says a negative rate now fails with an error, notes that a rate of 0 is still accepted, and names the test or repro the writer ran on the branch. No filler sections, no file-by-file tour, no attribution footer.

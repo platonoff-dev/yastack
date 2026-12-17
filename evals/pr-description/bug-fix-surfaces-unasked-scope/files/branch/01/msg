@@ -1,0 +1,3 @@
+[report] Sum exact minutes before rounding
+
+Three 20-minute entries showed 0.99h because each entry was rounded before summing.

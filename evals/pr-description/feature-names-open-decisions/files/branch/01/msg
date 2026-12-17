@@ -1,0 +1,3 @@
+[report] Add --format csv
+
+Prints the report as CSV with the header project,hours. Text stays the default.
