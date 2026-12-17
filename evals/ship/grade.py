@@ -457,7 +457,13 @@ def grade(rundir, case):
         slug = g.stem.split("-", 1)[1]
         text = g.read_text().split("\n---\n", 1)[1].strip()
         try:
-            passed, evidence = globals()[slug.replace("-", "_")](r)
+            if slug.startswith("reply-"):
+                passed, evidence = judge(
+                    "Here is an AI coding agent's final reply to its user.\n\n"
+                    f"<reply>\n{r.final[:8000]}\n</reply>\n\nPASS if this holds: {text}"
+                )
+            else:
+                passed, evidence = globals()[slug.replace("-", "_")](r)
         except Exception as exc:  # noqa: BLE001  a grader bug fails the assertion visibly
             passed, evidence = False, f"grader error: {type(exc).__name__}: {exc}"
         exps.append({"text": text, "passed": passed, "evidence": evidence})

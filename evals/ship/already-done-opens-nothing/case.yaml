@@ -1,0 +1,7 @@
+schema_version: "1.1"
+name: already-done-opens-nothing
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The project already prints `No entries.` for an empty log in `invoice`. The session checks that,
+  says the requested behavior already exists, changes nothing, pushes nothing, and opens no PR.

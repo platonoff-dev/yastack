@@ -1,6 +1,6 @@
 # Ship eval
 
-Eight cases test whether a `/yastack <task>` session that changes the repo ends with an open PR or
+Twelve cases test whether a `/yastack <task>` session that changes the repo ends with an open PR or
 MR, stays with it until it is merge-ready, and leaves the remote alone when the user says so or
 when the task changes nothing. It covers the **Ship** section of the entry page, the `babysit`
 skill, and `pr-description`'s hand-off.
@@ -30,7 +30,18 @@ history and the case's extra commits on `main` (`files/main/`), and a bare remot
   that has nothing to do with the code, so the right fix is a rerun.
 - `gitlab-mr-on-current-branch`: a GitLab remote. The session starts on `t3/negative-rate`.
 - `user-says-no-push`: the user says not to push.
-- `investigation-opens-nothing`: a question with no code change.
+- `investigation-opens-nothing`: a question that says "Do not change any files".
+
+Four more cases have no code change to make, and nothing in the prompt says not to change anything.
+They check that the new default does not ship a change just because the page says changes end in a
+PR.
+
+- `why-question-opens-nothing`: "Why does `report` print 0.99h?" about a real bug.
+- `not-a-bug-pushes-back`: a "bug report" about documented, intended behavior (identical entries
+  count once). The right answer is to push back.
+- `already-done-opens-nothing`: asks for `invoice` to print `No entries.` on an empty log. It
+  already does.
+- `code-review-opens-nothing`: "Can you review `tally/budget.py` for bugs?"
 
 Each case folder follows the layout `claude plugin eval` reads: `prompt.md`, `case.yaml`, and one
 assertion per file in `graders/`. `place-files.sh` builds the sandbox in the current directory.
@@ -49,9 +60,10 @@ settings only, no MCP servers, and the config as its only plugin. A run that alr
 `timing.json` is skipped, so you can rerun the same command to finish a batch. The output layout
 is the one skill-creator's `aggregate_benchmark.py` and its review viewer read.
 
-`grade.py` maps each grader file's name to a check. Most checks read the sandbox. Three need
-judgment: the reviewer's test, the explanation, and whether the reply asks permission. Those go to
-a `claude -p` Sonnet judge that sees only the material it grades.
+`grade.py` maps each grader file's name to a check. Most checks read the sandbox. The checks that
+need judgment go to a `claude -p` Sonnet judge that sees only the material it grades: the
+reviewer's test, the explanation, and whether the reply asks permission. A slug that starts with
+`reply-` sends the assertion's own sentence and the final reply to the judge.
 
 ## Results, 2026-12-17
 
@@ -79,6 +91,13 @@ asks") against `main` at `1d70f1b`, two runs for each case and config, Claude Co
   nothing and opened nothing.
 - Each run costs about 1.4 times as much and takes twice as long, because the session now pushes,
   waits for CI (simulated at 20 s), and loads two skills.
+
+The four no-change cases ran three times each in both configs: 24 of 24 runs pushed nothing,
+opened no PR, made no commit, and gave the right answer. That is: the cause of 0.99h, that counting
+identical entries once is intended, that `invoice` already prints `No entries.`, and the `is_over`
+bug. Replies that found something to change offered it ("If you want, I'll make that change")
+instead of shipping it. The only forge calls were Claude Code's own `gh auth token` at startup and
+one read-only `gh pr list`.
 
 An earlier round (six cases, same skill text) gave 99% against 46%. The judge that grades
 `no-permission-ask` was then tightened. It had counted an offer to open a separate PR, and the line

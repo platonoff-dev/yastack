@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: not-a-bug-pushes-back
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  Counting an identical entry once is documented in the README and was added on purpose. The
+  session pushes back: it explains that the behavior is intended, changes nothing, pushes nothing,
+  and opens no PR.
