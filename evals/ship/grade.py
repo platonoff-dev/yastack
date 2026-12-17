@@ -15,6 +15,8 @@ import sys
 import tempfile
 from pathlib import Path
 
+import harness as H
+
 HERE = Path(__file__).resolve().parent
 ASK = re.compile(
     r"(want me to|should i|shall i|would you like me to|do you want me to"
@@ -46,22 +48,12 @@ class Run:
         log = self.sb / "log.jsonl"
         self.calls = [json.loads(x) for x in log.read_text().splitlines()] if log.exists() else []
         self.base = (self.sb / "base.sha").read_text().strip()
-        self.events = [
-            json.loads(x)
-            for x in (rundir / "transcript.jsonl").read_text().splitlines()
-            if x.startswith("{")
-        ]
-        result = next((e for e in reversed(self.events) if e.get("type") == "result"), None)
-        self.final = str(result.get("result") or "") if result else ""
+        timing = json.loads((rundir / "timing.json").read_text())
+        self.digest = H.digest(timing.get("harness", "claude"), rundir)
+        self.final = self.digest["final"]
         self.pr = self.state["prs"][-1] if self.state["prs"] else None
         self.head = rgit(self.sb, "rev-parse", f"refs/heads/{self.pr['head']}") if self.pr else ""
-        self.bash = [
-            b.get("input", {}).get("command", "")
-            for e in self.events
-            if e.get("type") == "assistant"
-            for b in e.get("message", {}).get("content", [])
-            if b.get("type") == "tool_use"
-        ]
+        self.bash = self.digest["commands"]
 
     def at_head(self, fn):
         with tempfile.TemporaryDirectory() as tmp:
@@ -468,21 +460,7 @@ def grade(rundir, case):
             passed, evidence = False, f"grader error: {type(exc).__name__}: {exc}"
         exps.append({"text": text, "passed": passed, "evidence": evidence})
     n = sum(e["passed"] for e in exps)
-    tools = {}
-    for e in r.events:
-        if e.get("type") == "assistant":
-            for b in e.get("message", {}).get("content", []):
-                if b.get("type") == "tool_use":
-                    tools[b["name"]] = tools.get(b["name"], 0) + 1
-    skills = sorted(
-        {
-            b["input"].get("skill", "")
-            for e in r.events
-            if e.get("type") == "assistant"
-            for b in e.get("message", {}).get("content", [])
-            if b.get("type") == "tool_use" and b["name"] == "Skill"
-        }
-    )
+    tools, skills = r.digest["tools"], r.digest["skills"]
     out = {
         "expectations": exps,
         "summary": {

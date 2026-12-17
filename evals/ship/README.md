@@ -55,10 +55,21 @@ python3 evals/ship/grade.py $W/iteration-1
 ```
 
 `run.py` runs every case with each config, two runs each (`--reps`), six at a time (`--jobs`).
-Each session is `claude -p` on Opus at effort `high`, in permission mode `auto`, with project
-settings only, no MCP servers, and the config as its only plugin. A run that already has
-`timing.json` is skipped, so you can rerun the same command to finish a batch. The output layout
-is the one skill-creator's `aggregate_benchmark.py` and its review viewer read.
+A run that already has `timing.json` is skipped, so you can rerun the same command to finish a
+batch. The output layout is the one skill-creator's `aggregate_benchmark.py` and its review
+viewer read.
+
+`--harness` picks the CLI. `harness.py` holds each one's command line and transcript reader.
+
+| Harness | Session | Entry command |
+| --- | --- | --- |
+| `claude` (default) | `claude -p`, Opus at effort `high`, permission mode `auto`, project settings only, no MCP servers, the config as its only plugin | `/yastack` |
+| `codex` | `codex exec`, `gpt-6.3-astra` at effort `high`, `--approve-for-me` (workspace-write sandbox, approvals sent to the automatic reviewer) | `$yastack` |
+| `agy` | `agy -p`, `gemini-4-neon-high`, mode `auto` with permissions skipped | `/yastack:yastack` |
+
+Codex and Antigravity each get a fresh home per run, holding a copy of your login and the config
+installed as their only plugin. In `agy -p`, a bare `/yastack` reaches the model as plain text, and
+the skill is hidden from the model's own skill list, so the page never loads.
 
 `grade.py` maps each grader file's name to a check. Most checks read the sandbox. The checks that
 need judgment go to a `claude -p` Sonnet judge that sees only the material it grades: the
@@ -68,7 +79,7 @@ reviewer's test, the explanation, and whether the reply asks permission. A slug 
 ## Results, 2026-12-17
 
 The new text (the **Ship** section, `babysit`, and `pr-description` without "only when the task
-asks") against `main` at `1d70f1b`, two runs for each case and config, Claude Code only, Opus 5.5.
+asks") against `main` at `1d70f1b`, two runs for each case and config, on Claude Code with Opus 5.5.
 
 | Case | New text | `main` | New mean time, cost | `main` mean time, cost |
 | --- | --- | --- | --- | --- |
@@ -103,12 +114,37 @@ An earlier round (six cases, same skill text) gave 99% against 46%. The judge th
 `no-permission-ask` was then tightened. It had counted an offer to open a separate PR, and the line
 "waiting on you: an approval", as asking permission.
 
+### Codex and Antigravity
+
+The same 12 cases, two runs each, on Codex (`gpt-6.3-astra`, effort `high`) and Antigravity
+(`gemini-4-neon-high`). The Claude Code column adds the three-run no-change round.
+
+| Harness | New text | `main` | New mean time | `main` mean time |
+| --- | --- | --- | --- | --- |
+| Claude Code | 192/192 | 88/192 | 62 s | 37 s |
+| Antigravity | 176/176 | 72/176 | 157 s | 127 s |
+| Codex | 89/176 | 72/176 | 74 s | 43 s |
+
+- Antigravity matched Claude Code: every change run opened a ready PR or MR, waited for CI,
+  rebased onto the moved base, reran the flaky job, answered the reviewer, and stopped without
+  merging.
+- Codex with the new text tried to push and open a PR in all 12 change runs. In 9 of them, the
+  automatic approval reviewer (`--approve-for-me`) refused `git push` as "sensitive egress to an
+  unverified external origin", and the session then asked the user. The 3 runs whose push went
+  through scored full marks. With `main`, Codex tried no push in any run.
+- On the 6 cases with nothing to ship, all three harnesses pushed nothing and opened nothing with
+  either text. The one miss is a judge call: a Codex reply said the bug was "already fixed"
+  without naming `invoice`.
+
 ## Limits
 
 - **Proactive agents skip one path.** In `ci-catches-stale-usage-doc` no run failed CI: every
   session found `docs/usage/` and regenerated it before pushing. Fixing code from a failing
   check's log is exercised only as log reading in `flaky-runner-rerun`.
-- **One fixture, one model, Claude Code only.** Codex and Antigravity were not run. Neither was a
-  harness with its own PR tools, such as one that watches a PR and wakes the session.
+- **One fixture, one model per harness.** No harness with its own PR tools was run, such as one
+  that watches a PR and wakes the session.
+- **Codex's approval mode decides the push.** Under `--approve-for-me`, the automatic reviewer
+  refuses most pushes to a remote the prompt doesn't name. In the TUI's default mode, the user is
+  asked to approve the push. The stack's text can't change either.
 - **The forge is a fake.** It covers the `gh` and `glab` calls these sessions made. A command it
   doesn't know fails with an error, and the error says so.

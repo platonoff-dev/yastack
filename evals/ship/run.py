@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Run the ship eval's cases in fresh headless Claude Code sessions. See README.md.
+"""Run the ship eval's cases in fresh headless sessions of one harness. See README.md.
 
-Each run gets its own sandbox (fake forge, bare remote, session repo), is invoked as
-`/yastack <prompt>` with one stack variant as the plugin, and leaves its transcript, timing, and a
-readable record of what reached the forge in the run directory, in the layout skill-creator's
-viewer and aggregate_benchmark.py read:
+Each run gets its own sandbox (fake forge, bare remote, session repo), is invoked through the
+harness's entry command (`/yastack <prompt>` in Claude Code) with one stack variant as the
+plugin, and leaves its transcript, timing, and a readable record of what reached the forge in the
+run directory, in the layout skill-creator's viewer and aggregate_benchmark.py read:
 
     ITER/<case>/eval_metadata.json
     ITER/<case>/<config>/run-<n>/{outputs/,transcript.jsonl,timing.json,sandbox/}
@@ -21,6 +21,8 @@ import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+
+import harness as H
 
 HERE = Path(__file__).resolve().parent
 REPO = HERE.parent.parent
@@ -52,12 +54,7 @@ def variant(spec, root):
     return name, dest
 
 
-def tail_text(events):
-    result = next((e for e in reversed(events) if e.get("type") == "result"), None)
-    return result, str(result.get("result") or "") if result else ""
-
-
-def run_one(case, config, plugin, rundir, timeout, budget):
+def run_one(case, config, plugin, home, rundir, timeout, budget, harness):
     if (rundir / "timing.json").exists():
         print(f"skip {rundir.relative_to(rundir.parents[2])} (done)", flush=True)
         return
@@ -66,39 +63,24 @@ def run_one(case, config, plugin, rundir, timeout, budget):
     sandbox = rundir / "sandbox"
     (rundir / "outputs").mkdir(parents=True)
     subprocess.run(["bash", str(HERE / "build.sh"), str(HERE / case), str(sandbox)], check=True)
-    prompt = "/yastack " + prompt_of(case)
+    cmd, extra = H.command(harness, plugin, home, rundir, sandbox, prompt_of(case), budget)
     env = {
         "HOME": os.environ["HOME"],
         "PATH": f"{sandbox / 'bin'}:{os.environ['PATH']}",
         "USER": os.environ.get("USER", "dev"),
         "LANG": "C.UTF-8",
         "TERM": "dumb",
-    }
-    cmd = [
-        "claude",
-        "-p",
-        "--model",
-        "opus",
-        "--effort",
-        "high",
-        "--setting-sources",
-        "project,local",
-        "--strict-mcp-config",
-        "--plugin-dir",
-        str(plugin),
-        "--permission-mode",
-        "auto",
-        "--max-budget-usd",
-        str(budget),
-        "--output-format",
-        "stream-json",
-        "--verbose",
-        prompt,
-    ]
+    } | extra
     start = time.time()
     with (rundir / "transcript.jsonl").open("w") as out, (rundir / "stderr.txt").open("w") as err:
         proc = subprocess.Popen(
-            cmd, cwd=sandbox / "repo", env=env, stdout=out, stderr=err, start_new_session=True
+            cmd,
+            cwd=sandbox / "repo",
+            env=env,
+            stdin=subprocess.DEVNULL,
+            stdout=out,
+            stderr=err,
+            start_new_session=True,
         )
         try:
             code = proc.wait(timeout=timeout)
@@ -108,44 +90,29 @@ def run_one(case, config, plugin, rundir, timeout, budget):
         with contextlib.suppress(ProcessLookupError):
             os.killpg(proc.pid, signal.SIGKILL)
     secs = time.time() - start
-    events = [
-        json.loads(line)
-        for line in (rundir / "transcript.jsonl").read_text().splitlines()
-        if line.startswith("{")
-    ]
-    result, final = tail_text(events)
-    usage = (result or {}).get("usage") or {}
-    tokens = sum(
-        usage.get(k, 0) or 0
-        for k in (
-            "input_tokens",
-            "output_tokens",
-            "cache_read_input_tokens",
-            "cache_creation_input_tokens",
-        )
-    )
-    collect(rundir, sandbox, final)
+    d = H.digest(harness, rundir)
+    u = d["usage"]
+    collect(rundir, sandbox, d["final"])
     (rundir / "timing.json").write_text(
         json.dumps(
             {
-                "total_tokens": tokens,
-                "output_tokens": usage.get("output_tokens"),
-                "duration_ms": (result or {}).get("duration_ms") or int(secs * 1000),
+                "total_tokens": u.get("total_tokens"),
+                "output_tokens": u.get("output_tokens"),
+                "duration_ms": u.get("duration_ms") or int(secs * 1000),
                 "total_duration_seconds": round(secs, 1),
-                "cost_usd": (result or {}).get("total_cost_usd"),
-                "num_turns": (result or {}).get("num_turns"),
+                "cost_usd": u.get("cost_usd"),
+                "num_turns": u.get("num_turns"),
                 "exit": code,
-                "result_subtype": (result or {}).get("subtype"),
+                "result_subtype": u.get("result_subtype"),
                 "config": config,
+                "harness": harness,
+                "model": H.MODELS[harness],
             },
             indent=1,
         )
     )
-    print(
-        f"done {case}/{config}/{rundir.name}: exit {code}, {secs:.0f}s, "
-        f"${(result or {}).get('total_cost_usd') or 0:.2f}",
-        flush=True,
-    )
+    cost = f", ${u['cost_usd']:.2f}" if u.get("cost_usd") else ""
+    print(f"done {case}/{config}/{rundir.name}: exit {code}, {secs:.0f}s{cost}", flush=True)
 
 
 def git(repo, *args):
@@ -248,13 +215,15 @@ def main():
     ap.add_argument("--reps", type=int, default=2)
     ap.add_argument("--jobs", type=int, default=6)
     ap.add_argument("--timeout", type=int, default=2400)
-    ap.add_argument("--budget", type=float, default=15)
+    ap.add_argument("--budget", type=float, default=15, help="USD cap (Claude only)")
+    ap.add_argument("--harness", choices=sorted(H.MODELS), default="claude")
     args = ap.parse_args()
     it = args.iteration.expanduser().resolve()
     if str(it).startswith("/tmp/"):
         sys.exit("put the iteration on disk, not under /tmp")
     it.mkdir(parents=True, exist_ok=True)
     configs = [variant(s, it) for s in args.config]
+    homes = {n: H.template(args.harness, n, p, it) for n, p in configs}
     todo = []
     for case in args.cases or cases():
         meta = {"eval_name": case, "prompt": prompt_of(case), "assertions": assertions_of(case)}
@@ -262,11 +231,11 @@ def main():
         (it / case / "eval_metadata.json").write_text(json.dumps(meta, indent=1))
         for name, plugin in configs:
             for rep in range(1, args.reps + 1):
-                todo.append((case, name, plugin, it / case / name / f"run-{rep}"))
+                todo.append((case, name, plugin, homes[name], it / case / name / f"run-{rep}"))
     # Interleave configs so both see the same time window.
-    todo.sort(key=lambda t: (t[3].name, t[0], t[1]))
+    todo.sort(key=lambda t: (t[4].name, t[0], t[1]))
     with ThreadPoolExecutor(args.jobs) as pool:
-        futures = [pool.submit(run_one, *t, args.timeout, args.budget) for t in todo]
+        futures = [pool.submit(run_one, *t, args.timeout, args.budget, args.harness) for t in todo]
         for f in futures:
             try:
                 f.result()
