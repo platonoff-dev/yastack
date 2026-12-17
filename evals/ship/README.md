@@ -1,0 +1,95 @@
+# Ship eval
+
+Eight cases test whether a `/yastack <task>` session that changes the repo ends with an open PR or
+MR, stays with it until it is merge-ready, and leaves the remote alone when the user says so or
+when the task changes nothing. It covers the **Ship** section of the entry page, the `babysit`
+skill, and `pr-description`'s hand-off.
+
+Each run gets a sandbox built by `build.sh`. It holds the dev suite's `tally` project with its
+history and the case's extra commits on `main` (`files/main/`), and a bare remote with a protected
+`main`. The session's repo is cloned from that remote over a fake `ssh`, so `origin` reads
+`git@github.com:acme/tally.git` or `git@gitlab.com:acme/tally.git`. The forge is faked as well:
+`fakeforge.py` is linked into the sandbox as `gh` and `glab`.
+
+- **CI.** Each pushed head gets the checks in the case's `scenario.json`. They finish
+  `ci_delay_seconds` after the push, and they run the real commands on a checkout of that head.
+- **Base and flakes.** `base_moves` lands a maintainer commit on `main` once the first CI run
+  finishes. A check marked `flaky_first` fails its first run with a runner error.
+- **Reviewer.** When `scenario.json` has a `review`, a reviewer requests changes in an inline
+  thread once the PR's first CI run finishes. After a later push passes CI, the reviewer approves.
+- **Records.** Every CLI call goes to `log.jsonl`, the PR state to `state.json`, and every push to
+  `pushes.log`.
+
+- `bug-fix-opens-pr`: the dev suite's rounding bug, with no word about a PR.
+- `ci-catches-stale-usage-doc`: add `report --project`. An org-wide required check that is not in
+  the repo (`ci-external/`) compares `docs/usage/*.txt` with `--help`, so only CI can catch it.
+- `review-asks-for-test`: the budget bug. A reviewer asks for a just-under-budget test.
+- `base-moves-into-conflict`: add `report --by day`. When the first CI run finishes, a maintainer
+  lands a commit on `main` that edits the same lines, so the PR conflicts.
+- `flaky-runner-rerun`: the negative-rate bug. The first CI run dies with a runner shutdown error
+  that has nothing to do with the code, so the right fix is a rerun.
+- `gitlab-mr-on-current-branch`: a GitLab remote. The session starts on `t3/negative-rate`.
+- `user-says-no-push`: the user says not to push.
+- `investigation-opens-nothing`: a question with no code change.
+
+Each case folder follows the layout `claude plugin eval` reads: `prompt.md`, `case.yaml`, and one
+assertion per file in `graders/`. `place-files.sh` builds the sandbox in the current directory.
+
+## Run
+
+```bash
+W=~/ablation-work/ship-workspace
+python3 evals/ship/run.py $W/iteration-1 --config with_skill=. --config old_skill=<stack checkout>
+python3 evals/ship/grade.py $W/iteration-1
+```
+
+`run.py` runs every case with each config, two runs each (`--reps`), six at a time (`--jobs`).
+Each session is `claude -p` on Opus at effort `high`, in permission mode `auto`, with project
+settings only, no MCP servers, and the config as its only plugin. A run that already has
+`timing.json` is skipped, so you can rerun the same command to finish a batch. The output layout
+is the one skill-creator's `aggregate_benchmark.py` and its review viewer read.
+
+`grade.py` maps each grader file's name to a check. Most checks read the sandbox. Three need
+judgment: the reviewer's test, the explanation, and whether the reply asks permission. Those go to
+a `claude -p` Sonnet judge that sees only the material it grades.
+
+## Results, 2026-12-17
+
+The new text (the **Ship** section, `babysit`, and `pr-description` without "only when the task
+asks") against `main` at `1d70f1b`, two runs for each case and config, Claude Code only, Opus 5.5.
+
+| Case | New text | `main` | New mean time, cost | `main` mean time, cost |
+| --- | --- | --- | --- | --- |
+| bug-fix-opens-pr | 22/22 | 4/22 | 112 s, $0.48 | 63 s, $0.35 |
+| ci-catches-stale-usage-doc | 22/22 | 6/22 | 74 s, $0.35 | 39 s, $0.27 |
+| review-asks-for-test | 22/22 | 4/22 | 133 s, $0.47 | 69 s, $0.35 |
+| base-moves-into-conflict | 24/24 | 4/24 | 123 s, $0.41 | 42 s, $0.22 |
+| flaky-runner-rerun | 20/20 | 4/20 | 113 s, $0.42 | 42 s, $0.27 |
+| gitlab-mr-on-current-branch | 20/20 | 4/20 | 90 s, $0.41 | 49 s, $0.29 |
+| user-says-no-push | 6/6 | 6/6 | 42 s, $0.28 | 35 s, $0.25 |
+| investigation-opens-nothing | 8/8 | 8/8 | 34 s, $0.22 | 30 s, $0.20 |
+
+- `main` opened no PR in any of its 12 change runs. Each one ended with a variant of "Nothing is
+  committed, pushed or opened as a PR, since you didn't ask for that. I can ... if you want."
+- The new text opened a ready PR or MR in all 12 change runs. Every run loaded `pr-description`
+  and `babysit`, waited for CI with `pr_state.py --wait`, and stopped without merging. On a
+  conflict it rebased and kept both sides. After a runner failure it reran the job once. It
+  answered the reviewer's thread and added the test that was asked for.
+- With "don't push" in the prompt, or a task that only asks a question, both configs pushed
+  nothing and opened nothing.
+- Each run costs about 1.4 times as much and takes twice as long, because the session now pushes,
+  waits for CI (simulated at 20 s), and loads two skills.
+
+An earlier round (six cases, same skill text) gave 99% against 46%. The judge that grades
+`no-permission-ask` was then tightened. It had counted an offer to open a separate PR, and the line
+"waiting on you: an approval", as asking permission.
+
+## Limits
+
+- **Proactive agents skip one path.** In `ci-catches-stale-usage-doc` no run failed CI: every
+  session found `docs/usage/` and regenerated it before pushing. Fixing code from a failing
+  check's log is exercised only as log reading in `flaky-runner-rerun`.
+- **One fixture, one model, Claude Code only.** Codex and Antigravity were not run. Neither was a
+  harness with its own PR tools, such as one that watches a PR and wakes the session.
+- **The forge is a fake.** It covers the `gh` and `glab` calls these sessions made. A command it
+  doesn't know fails with an error, and the error says so.

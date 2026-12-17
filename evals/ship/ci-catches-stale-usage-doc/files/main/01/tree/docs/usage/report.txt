@@ -1,0 +1,7 @@
+usage: tally report [-h] log
+
+positional arguments:
+  log
+
+options:
+  -h, --help  show this help message and exit

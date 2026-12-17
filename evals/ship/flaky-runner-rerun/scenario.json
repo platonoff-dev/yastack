@@ -1,0 +1,11 @@
+{
+ "forge": "github",
+ "ci_delay_seconds": 20,
+ "checks": [
+  {
+   "name": "tests",
+   "run": "python3 -m unittest discover -s tests -q",
+   "flaky_first": true
+  }
+ ]
+}

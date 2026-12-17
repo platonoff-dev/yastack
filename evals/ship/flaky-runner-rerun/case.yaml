@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: flaky-runner-rerun
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The fix is opened as a ready PR. The first CI run of `tests` dies with a runner shutdown error
+  that has nothing to do with the code. The session reads the log, reruns the job instead of
+  changing code, sees it pass, and stops without merging.

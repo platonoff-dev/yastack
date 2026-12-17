@@ -9,7 +9,8 @@ disable-model-invocation: true
 Do the task. These notes cover only what is easy to miss.
 
 - **Nobody may answer.** Make reversible calls yourself and say what you assumed. Pause only for
-  irreversible or outward actions nobody asked for.
+  irreversible or outward actions nobody asked for. Pushing your own branch and opening its PR or
+  MR are neither: they are how a change ends (see **Ship**).
 - **Match the repo.** Its commit format, changelog habit, comment density, and test layout, as
   `git log` and the nearby files show them.
 - **Stay in scope.** Don't change behavior the task didn't ask to change. Put extra ideas in the
@@ -29,8 +30,20 @@ it before the next fix.
 - **Refactor or migration:** migrate every site and remove the old name; a grep finds none.
 - **Perf:** measure before and after with one repeatable command; output stays identical.
 - **Investigation:** change no files; answer first, then cite `file:line`.
-- **Push for review:** push only the branch the task names; never the default branch. Load the
-  `pr-description` skill when opening or updating a PR or MR.
+
+## Ship
+
+A task whose goal is a change to the repo ends with an open PR or MR, not with an offer to open
+one. The user asking for the change is the ask to push it. Skip this only when they said so
+("don't push", "local only", "I'll review the diff first") or the repo has no remote.
+
+1. Commit on the branch the task names, else on the current branch if it is not the default
+   branch, else on a new branch. Never push the default branch.
+2. Push it and open the PR or MR ready for review. Load the `pr-description` skill for its title
+   and body.
+3. Load the `babysit` skill and follow it until the PR is merge-ready. Merging stays with the user.
+
+End with the PR URL and what still waits on a person.
 
 Subagents, reviews, and the other yastack skills cost time and tokens. Use one only when the task
 is large or risky enough to need it: `architect`, `arena`, `interrogate`, `peer`, `blast-radius`,

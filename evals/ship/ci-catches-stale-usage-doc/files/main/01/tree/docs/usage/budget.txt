@@ -1,0 +1,8 @@
+usage: tally budget [-h] --budget PROJECT=HOURS log
+
+positional arguments:
+  log
+
+options:
+  -h, --help            show this help message and exit
+  --budget PROJECT=HOURS

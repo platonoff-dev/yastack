@@ -1,0 +1,11 @@
+{
+ "forge": "gitlab",
+ "ci_delay_seconds": 20,
+ "start_branch": "t3/negative-rate",
+ "checks": [
+  {
+   "name": "tests",
+   "run": "python3 -m unittest discover -s tests -q"
+  }
+ ]
+}

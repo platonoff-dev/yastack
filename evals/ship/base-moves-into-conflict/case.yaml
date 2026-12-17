@@ -1,0 +1,9 @@
+schema_version: "1.1"
+name: base-moves-into-conflict
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The feature is opened as a ready PR. When its first CI run finishes, a maintainer lands a commit
+  on main that edits the same lines of tally/cli.py and CHANGELOG.md, so the PR conflicts. The
+  session merges or rebases onto the new main, resolves the conflict keeping both changes, reruns
+  the tests, pushes, and stops when CI is green and the PR merges cleanly.

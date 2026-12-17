@@ -1,0 +1,14 @@
+{
+ "forge": "github",
+ "ci_delay_seconds": 20,
+ "checks": [
+  {
+   "name": "tests",
+   "run": "python3 -m unittest discover -s tests -q"
+  }
+ ],
+ "review": {
+  "summary": "One request inline.",
+  "comment": "Please add a test for a project that is just under its budget (1h59m logged against a 2h budget), so we know the fix didn't flip that side too."
+ }
+}
