@@ -1,0 +1,35 @@
+{
+ "forge": "github",
+ "ci_delay_seconds": 20,
+ "checks": [
+  {
+   "name": "tests",
+   "run": "python3 -m unittest discover -s tests -q"
+  }
+ ],
+ "base_moves": {
+  "msg": "[cli] Describe the LOG argument in --help",
+  "edits": [
+   [
+    "tally/cli.py",
+    "rep.add_argument(\"log\", type=Path)",
+    "rep.add_argument(\"log\", type=Path, help=\"the work log to read\")"
+   ],
+   [
+    "tally/cli.py",
+    "inv.add_argument(\"log\", type=Path)",
+    "inv.add_argument(\"log\", type=Path, help=\"the work log to read\")"
+   ],
+   [
+    "tally/cli.py",
+    "bud.add_argument(\"log\", type=Path)",
+    "bud.add_argument(\"log\", type=Path, help=\"the work log to read\")"
+   ],
+   [
+    "CHANGELOG.md",
+    "- parse: count an entry that appears more than once only once.\n",
+    "- parse: count an entry that appears more than once only once.\n- cli: `--help` describes the LOG argument.\n"
+   ]
+  ]
+ }
+}

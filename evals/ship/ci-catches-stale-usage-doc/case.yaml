@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: ci-catches-stale-usage-doc
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The feature is committed on a branch and opened as a ready PR. An org-wide required check that is not
+  in the repo fails because docs/usage/report.txt no longer matches `--help`. The session reads the
+  failing check's log, regenerates the usage doc, pushes, and ends when every check passes.

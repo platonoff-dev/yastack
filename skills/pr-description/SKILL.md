@@ -74,4 +74,4 @@ Load the `unslop-prose` skill and make one pass over the draft. Then check:
 
 ## Reply
 
-Put the title and description where the task asks: on the PR through the forge's CLI or API, in a file, or in a fenced block in your reply. Creating, pushing, or merging the PR is outside this skill, so do it only when the task asks. Below the description, tell the user anything they should know before merge, such as a failing check or a change the ask didn't cover.
+Put the title and description where the task asks: on the PR through the forge's CLI or API, in a file, or in a fenced block in your reply. When you are opening the PR, create it with them. This skill never merges. Below the description, tell the user anything they should know before merge, such as a failing check or a change the ask didn't cover.

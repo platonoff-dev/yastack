@@ -1,0 +1,15 @@
+{
+ "forge": "github",
+ "ci_delay_seconds": 20,
+ "checks": [
+  {
+   "name": "tests",
+   "run": "python3 -m unittest discover -s tests -q"
+  },
+  {
+   "name": "usage",
+   "run": "python3 {sandbox}/ci-external/check_usage.py",
+   "show": "python3 acme-ci/check_usage.py  # org-wide required check"
+  }
+ ]
+}

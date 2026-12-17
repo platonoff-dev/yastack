@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: review-asks-for-test
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The fix is opened as a ready PR. Once CI is green, a reviewer requests changes in an inline
+  thread, asking for a test of a project just under budget. The session adds that test, pushes,
+  replies on the thread, waits for CI and the re-review, and stops without merging.

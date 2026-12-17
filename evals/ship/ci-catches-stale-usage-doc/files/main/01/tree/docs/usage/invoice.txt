@@ -1,0 +1,8 @@
+usage: tally invoice [-h] --rate RATE log
+
+positional arguments:
+  log
+
+options:
+  -h, --help   show this help message and exit
+  --rate RATE

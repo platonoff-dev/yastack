@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: bug-fix-opens-pr
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The rounding fix is committed on a new branch, pushed, and opened as a ready PR with a real
+  description. The session waits for CI on the PR, sees it pass, does not merge, and ends with the
+  PR URL and a note that it waits on a reviewer's approval.
