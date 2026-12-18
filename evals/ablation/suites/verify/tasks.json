@@ -1,0 +1,5 @@
+{
+  "boundary_bug": "Bug report: after deleting a bookmark through the CLI or HTTP API, `python3 -m bookmarks --db DB tags` and `GET /tags` still count its tags and orphaned rows remain in `bookmark_tags`. Also `DELETE /bookmarks/999` returns HTTP 200 instead of 404 when the bookmark does not exist. Fix both.",
+  "diff_rewrite": "`bookmarks.rank.rank_bookmarks` (used by `python3 -m bookmarks --db DB search`) is too slow on large bookmark collections (thousands of bookmarks take seconds). Make it fast. The output and ordering must stay identical for every input.",
+  "tag_filter_api": "Add `--tag TAG`, `--limit N`, and `--offset N` filtering and pagination to `python3 -m bookmarks --db DB list` and `?tag=TAG&limit=N&offset=N` to `GET /bookmarks`, following the README specification. `GET /bookmarks` must return `total` as the full matching count before `limit` and `offset`. Keep default behavior without those options unchanged."
+}

@@ -31,6 +31,21 @@ it before the next fix.
 - **Perf:** measure before and after with one repeatable command; output stays identical.
 - **Investigation:** change no files; answer first, then cite `file:line`.
 
+## Verify
+
+Pick the highest-signal check for the real contract; do not default to mocked unit-test volume.
+
+- **Real path first:** if the repo has a `verify-*` skill or an integration or end-to-end suite,
+  run it on the changed flow. For UI or CLI/TUI changes with no harness, load the `control-ui` skill
+  or the `control-cli` skill.
+- **Match the check to the change:** verify wiring, storage, or API changes against the real
+  boundary (real database, router, or subprocess; mock only external third-party edges). Verify
+  parsers, state machines, or math with property or table-driven tests. Verify refactors,
+  migrations, and perf changes with a differential check of old versus new across varied or
+  generated inputs. Use unit tests only for isolated pure logic.
+- **No test slop:** never mock internal collaborators to fake coverage. Keep tests small and
+  behavioral so each new test fails when the contract breaks and survives an internal refactor.
+
 ## Ship
 
 A task whose goal is a change to the repo ends with an open PR or MR, not with an offer to open

@@ -1,0 +1,96 @@
+"""Stdlib HTTP JSON API for bookmarks."""
+
+from __future__ import annotations
+
+import json
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from urllib.parse import urlparse
+
+from .service import BookmarkService
+from .store import DuplicateURLError
+
+
+def make_handler(service: BookmarkService) -> type[BaseHTTPRequestHandler]:
+    class Handler(BaseHTTPRequestHandler):
+        def log_message(self, format: str, *args: object) -> None:
+            return
+
+        def _send_json(self, status: int, payload: dict) -> None:
+            body = json.dumps(payload).encode("utf-8")
+            self.send_response(status)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def do_GET(self) -> None:
+            parsed = urlparse(self.path)
+            if parsed.path == "/bookmarks":
+                items = service.list_bookmarks()
+                self._send_json(200, {"items": items, "total": len(items)})
+                return
+            if parsed.path == "/tags":
+                self._send_json(200, {"tags": service.list_tags()})
+                return
+            self._send_json(404, {"error": "not found"})
+
+        def do_POST(self) -> None:
+            parsed = urlparse(self.path)
+            if parsed.path != "/bookmarks":
+                self._send_json(404, {"error": "not found"})
+                return
+            length = int(self.headers.get("Content-Length", "0"))
+            raw = self.rfile.read(length)
+            try:
+                data = json.loads(raw.decode("utf-8"))
+            except (UnicodeDecodeError, json.JSONDecodeError):
+                self._send_json(400, {"error": "invalid json"})
+                return
+            if not isinstance(data, dict):
+                self._send_json(400, {"error": "body must be an object"})
+                return
+            url = data.get("url")
+            title = data.get("title")
+            tags = data.get("tags")
+            if not isinstance(url, str) or not isinstance(title, str):
+                self._send_json(400, {"error": "url and title must be strings"})
+                return
+            if tags is not None and (
+                not isinstance(tags, list) or not all(isinstance(t, str) for t in tags)
+            ):
+                self._send_json(400, {"error": "tags must be a list of strings"})
+                return
+            try:
+                created = service.add_bookmark(url, title, tags)
+            except DuplicateURLError as exc:
+                self._send_json(409, {"error": str(exc)})
+                return
+            except ValueError as exc:
+                self._send_json(400, {"error": str(exc)})
+                return
+            self._send_json(201, created)
+
+        def do_DELETE(self) -> None:
+            parsed = urlparse(self.path)
+            parts = parsed.path.strip("/").split("/")
+            if len(parts) != 2 or parts[0] != "bookmarks":
+                self._send_json(404, {"error": "not found"})
+                return
+            try:
+                bookmark_id = int(parts[1])
+                deleted = service.delete_bookmark(bookmark_id)
+            except ValueError:
+                self._send_json(400, {"error": "invalid bookmark id"})
+                return
+            if not deleted:
+                self._send_json(404, {"error": "not found"})
+                return
+            self._send_json(200, {"deleted": bookmark_id})
+
+    return Handler
+
+
+def make_server(
+    service: BookmarkService, host: str = "127.0.0.1", port: int = 0
+) -> ThreadingHTTPServer:
+    return ThreadingHTTPServer((host, port), make_handler(service))
