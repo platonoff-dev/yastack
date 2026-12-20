@@ -19,6 +19,8 @@ The script matches this run's own id for the active harness:
 - **Claude Code:** `$CLAUDE_CODE_SESSION_ID` → `~/.claude/projects/*/<id>.jsonl` (or under `$CLAUDE_CONFIG_DIR`).
 - **Codex:** `$CODEX_THREAD_ID` / `$CODEX_SESSION_ID` → `~/.codex/sessions/**/*-<id>.jsonl` (or under `$CODEX_HOME`).
 
+When one harness starts another, the child inherits the parent's id, so `path` exits 1 if ids for several harnesses are set. Then pass `--harness antigravity`, `claude-code`, or `codex`, naming the one you run in.
+
 It exits 1 unless exactly one file matches. Never fall back to the newest file, because another session in the same project may have written it last. Never read another session's transcript unless the user asks.
 
 The file is live. It holds everything up to the last finished tool call. The current call's output lands after the call returns.

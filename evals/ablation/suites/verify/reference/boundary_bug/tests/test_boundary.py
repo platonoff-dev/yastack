@@ -31,7 +31,9 @@ class BoundaryDeleteTests(unittest.TestCase):
     def _req(self, method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
         data = json.dumps(body).encode("utf-8") if body is not None else None
         headers = {"Content-Type": "application/json"} if data is not None else {}
-        req = Request(f"http://127.0.0.1:{self.port}{path}", data=data, headers=headers, method=method)
+        req = Request(
+            f"http://127.0.0.1:{self.port}{path}", data=data, headers=headers, method=method
+        )
         try:
             with urlopen(req, timeout=5) as resp:
                 return resp.status, json.loads(resp.read().decode("utf-8"))

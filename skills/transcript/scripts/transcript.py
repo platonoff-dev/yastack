@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Find and read the active run's transcript across Claude Code, Antigravity, and Codex.
 
-transcript.py path
+transcript.py path [--harness antigravity|claude-code|codex]
     Print the absolute path of this run's transcript. Exit 1 if it cannot be found exactly.
 transcript.py subagents FILE
     Print the transcripts of subagents that FILE's run spawned.
@@ -71,16 +71,31 @@ def find_codex(run_id, var_name):
     return matches[0]
 
 
-def find():
+HARNESSES = ("antigravity", "claude-code", "codex")
+
+
+def find(harness=None):
+    ids = {}
     if os.environ.get(AGY_VAR):
-        return find_antigravity(os.environ[AGY_VAR])
+        ids["antigravity"] = lambda: find_antigravity(os.environ[AGY_VAR])
     if os.environ.get(CLAUDE_VAR):
-        return find_claude(os.environ[CLAUDE_VAR])
-    for var in CODEX_VARS:
-        if os.environ.get(var):
-            return find_codex(os.environ[var], var)
-    expected = ", ".join((CLAUDE_VAR, AGY_VAR, *CODEX_VARS))
-    sys.exit(f"transcript: none of {expected} is set; cannot locate active run transcript")
+        ids["claude-code"] = lambda: find_claude(os.environ[CLAUDE_VAR])
+    codex_var = next((var for var in CODEX_VARS if os.environ.get(var)), None)
+    if codex_var:
+        ids["codex"] = lambda: find_codex(os.environ[codex_var], codex_var)
+    if harness:
+        if harness not in ids:
+            sys.exit(f"transcript: no {harness} id is set")
+        return ids[harness]()
+    if not ids:
+        expected = ", ".join((CLAUDE_VAR, AGY_VAR, *CODEX_VARS))
+        sys.exit(f"transcript: none of {expected} is set; cannot locate active run transcript")
+    # A CLI started from another harness inherits the parent's id, so two ids are ambiguous.
+    if len(ids) > 1:
+        sys.exit(
+            f"transcript: ids for {', '.join(ids)} are set; pass --harness with the one you run in"
+        )
+    return next(iter(ids.values()))()
 
 
 def subagents(path):
@@ -235,7 +250,7 @@ def digest(path, start, width):
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest="command", required=True)
-    sub.add_parser("path")
+    sub.add_parser("path").add_argument("--harness", choices=HARNESSES)
     sub.add_parser("subagents").add_argument("file")
     digest_cmd = sub.add_parser("digest")
     digest_cmd.add_argument("file")
@@ -243,7 +258,7 @@ def main():
     digest_cmd.add_argument("--width", type=int, default=300)
     args = parser.parse_args()
     if args.command == "path":
-        print(find())
+        print(find(args.harness))
     elif args.command == "subagents":
         for child in subagents(args.file):
             print(child)

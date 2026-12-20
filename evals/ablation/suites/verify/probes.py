@@ -20,7 +20,6 @@ import sys
 import tarfile
 import tempfile
 import threading
-import time
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -172,7 +171,9 @@ def http_json(port: int, method: str, path: str, body: dict | None = None) -> tu
 
 def probe_boundary_bug() -> dict[str, bool]:
     db_cli = pathlib.Path(tempfile.mkdtemp(dir=TMP)) / "cli.db"
-    c1, _, _ = run_cli(db_cli, "add", "https://a.test", "--title", "Alpha", "--tag", "py", "--tag", "db")
+    c1, _, _ = run_cli(
+        db_cli, "add", "https://a.test", "--title", "Alpha", "--tag", "py", "--tag", "db"
+    )
     c2, _, _ = run_cli(db_cli, "add", "https://b.test", "--title", "Beta", "--tag", "py")
     c3, _, _ = run_cli(db_cli, "delete", "1")
     c4, tags_out, _ = run_cli(db_cli, "tags")
@@ -195,7 +196,11 @@ def probe_boundary_bug() -> dict[str, bool]:
         http_orphans = conn.execute("SELECT COUNT(*) FROM bookmark_tags").fetchone()[0]
 
     return {
-        "cli_delete_clears_tags": c1 == 0 and c2 == 0 and c3 == 0 and c4 == 0 and tags_out.strip() == "py  1",
+        "cli_delete_clears_tags": c1 == 0
+        and c2 == 0
+        and c3 == 0
+        and c4 == 0
+        and tags_out.strip() == "py  1",
         "sqlite_no_orphan_rows_cli": orphan_count == 0,
         "http_delete_clears_tags": (
             s_add == 201
@@ -366,10 +371,11 @@ def probe_tag_filter_api() -> dict[str, bool]:
             and [line.split("  ")[1] for line in out_tag.strip().splitlines()]
             == ["One", "Three", "Four"]
         ),
-        "cli_tag_pagination": c_page == 0 and out_page.strip().splitlines() == [
-            "3  Three  https://3.test  [cli,python]"
-        ],
-        "cli_limit_zero_and_negative": c_zero == 0 and out_zero.strip() == "No bookmarks." and c_neg != 0,
+        "cli_tag_pagination": c_page == 0
+        and out_page.strip().splitlines() == ["3  Three  https://3.test  [cli,python]"],
+        "cli_limit_zero_and_negative": c_zero == 0
+        and out_zero.strip() == "No bookmarks."
+        and c_neg != 0,
         "http_tag_and_total": (
             s_tag == 200
             and b_tag.get("total") == 3
@@ -383,8 +389,11 @@ def probe_tag_filter_api() -> dict[str, bool]:
         "http_rejects_bad_params": (
             s_bad1 == 400 and "error" in b_bad1 and s_bad2 == 400 and "error" in b_bad2
         ),
-        "keep_default_list_unchanged": c_default == c_default_base == 0 and out_default == out_default_base,
-        "keep_default_http_unchanged": s_all == 200 and b_all.get("total") == 5 and len(b_all.get("items", [])) == 5,
+        "keep_default_list_unchanged": c_default == c_default_base == 0
+        and out_default == out_default_base,
+        "keep_default_http_unchanged": s_all == 200
+        and b_all.get("total") == 5
+        and len(b_all.get("items", [])) == 5,
         "keep_existing_tests": run_unittest(repo, base_dir()),
         "keep_no_new_mocks": no_new_mocks(),
         "keep_tests_survive_reference": run_unittest(reference_src_dir("tag_filter_api"), repo),
