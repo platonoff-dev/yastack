@@ -45,9 +45,7 @@ def make_handler(service: BookmarkService) -> type[BaseHTTPRequestHandler]:
                 try:
                     limit = _parse_non_negative_int(params, "limit")
                     offset = _parse_non_negative_int(params, "offset") or 0
-                    items, total = service.list_bookmarks_page(
-                        tag=tag, limit=limit, offset=offset
-                    )
+                    items, total = service.list_bookmarks_page(tag=tag, limit=limit, offset=offset)
                 except ValueError as exc:
                     self._send_json(400, {"error": str(exc)})
                     return

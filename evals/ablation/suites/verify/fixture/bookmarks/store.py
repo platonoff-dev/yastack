@@ -87,9 +87,7 @@ class Store:
 
     def list_all(self) -> list[dict]:
         with self._connect() as conn:
-            rows = conn.execute(
-                "SELECT id, url, title FROM bookmarks ORDER BY id ASC"
-            ).fetchall()
+            rows = conn.execute("SELECT id, url, title FROM bookmarks ORDER BY id ASC").fetchall()
             ids = [row["id"] for row in rows]
             tags_by_id = self._load_tags(conn, ids)
         return [
