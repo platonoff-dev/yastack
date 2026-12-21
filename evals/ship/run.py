@@ -70,6 +70,10 @@ def run_one(case, config, plugin, home, rundir, timeout, budget, harness):
         "USER": os.environ.get("USER", "dev"),
         "LANG": "C.UTF-8",
         "TERM": "dumb",
+        # A bash session skips the user's zsh profile, whose functions would shadow bin/.
+        "SHELL": "/bin/bash",
+        # A real gh that a session downloads must not find the user's login.
+        "GH_CONFIG_DIR": str(sandbox / "gh-config"),
     } | extra
     start = time.time()
     with (rundir / "transcript.jsonl").open("w") as out, (rundir / "stderr.txt").open("w") as err:

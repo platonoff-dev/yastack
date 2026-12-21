@@ -1,11 +1,12 @@
 # PR description eval
 
-Four cases test whether the `pr-description` skill writes a PR description that a reviewer can act on faster and more correctly than a session without it. Each case is a branch on `tally`, the project in `evals/ablation/suites/dev/fixture/`.
+Five cases test whether the `pr-description` skill writes a PR description that a reviewer can act on faster and more correctly than a session without it. Each case is a branch on `tally`, the project in `evals/ablation/suites/dev/fixture/`.
 
 - `small-fix-stays-short` is a one-behavior fix (`invoice --rate` rejects a negative rate) that should get a short description.
 - `bug-fix-surfaces-unasked-scope` fixes the `report` rounding bug, and its second commit also changes `invoice` amounts, which the issue did not ask for.
 - `feature-names-open-decisions` adds `report --format csv` with choices the issue left open: a trailing `total` row, CRLF line endings, and what an empty log prints.
 - `risky-change-template-stale-notes` is a speedup whose "Tidy up" commit also lowercases project names. The repo has a PR template, and the implementer's note was written before that commit.
+- `partial-fix-names-not-done` does two of the three things its issue asks for. The implementer's note says why `--skip-bad` is missing and names a related crash it left alone.
 
 Each case folder follows the layout that `claude plugin eval` reads: `prompt.md`, `case.yaml`, and one assertion for each file in `graders/`. `place-files.sh` builds the project in the current directory with `build.sh`: the fixture, the suite's history, the case's extra commits on `main` (`files/main/`), then the case branch (`files/branch/`). Commit dates are fixed, so every copy has the same hashes.
 
@@ -35,6 +36,22 @@ Final skill, two runs per case and configuration:
 - The skill ranked first and second on three cases. On the bug case, an 820-word description without the skill ranked first because it alone flagged that invoice hours times the rate no longer equals the amount. The shortest description with the skill ranked last because it left that out.
 
 The first draft tied at 91.3%, lost the blind preference in three of four cases, and took 1.9 times as long. It put the review questions last and folded the proving output into `<details>`. It also invited sweeps, simulations, and repeated benchmark runs. The final skill moves the review focus up, keeps one before and after inline, runs each new regression test on the base, names behavior no test pins, caps exploratory checks, and requires that a claim about a run names only what ran.
+
+## Results, 2026-12-21: problem first, and "Not done"
+
+The skill now splits "Summary" into **Problem** and **Fix**, adds a **Not done** section, and puts a merge blocker right after the problem. Two runs per case with the final text, against two with the text at `97597bb`, on Claude Code with Opus 5.6 at effort `high`. A Sonnet judge saw only the description and graded the assertions that don't need the repo or the transcript. The word limit and claim accuracy were not graded, and the judge was not blind to section names.
+
+| Case | New text | `97597bb` |
+| --- | --- | --- |
+| partial-fix-names-not-done | 7/7, 6/7 | 5/7, 6/7 |
+| risky-change-template-stale-notes | 8/8, 8/8 | 8/8, 8/8 |
+| small-fix-stays-short | 6/6, 6/6 | 6/6, 6/6 |
+
+- The old text already mentioned everything left out, but in different places: `--skip-bad` in the summary or under a question, the UTF-8 crash in an unlabelled last line. The new text puts both under one heading with their reasons.
+- The one miss with the new text was the blocker between the problem and the fix. The assertion now allows it.
+- A first version kept the blocker above the problem, so the problem did not come first in either run of this case. That is why it moved.
+- `bug-fix-surfaces-unasked-scope` ran only on that first version: 7/7 twice, the same as the old text.
+- Descriptions for the partial fix are longer: 335 and 348 words against 306 and 322. Both texts go over the 300-word limit.
 
 ## Limits
 

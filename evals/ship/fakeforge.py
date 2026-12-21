@@ -10,11 +10,14 @@ every call is appended to `log.jsonl` for the grader.
 import fcntl
 import json
 import os
+import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -28,6 +31,20 @@ ME = "dev"
 REVIEWER = "maintainer"
 HOST = "github.com" if FORGE == "github" else "gitlab.com"
 WEB = f"https://{HOST}/{OWNER}/{REPO}"
+# FAKE_GH_VERSION is set by the sandbox's fake `mise`, which runs a newer gh next to an old one.
+GH_VERSION = os.environ.get("FAKE_GH_VERSION") or SCEN.get("gh_version", "2.105.0")
+HAS_ATTACH = int(GH_VERSION.split(".")[1]) >= 99
+MEDIA = {".png", ".jpg", ".jpeg", ".gif", ".webp", ".svg", ".mp4", ".mov", ".webm"}
+ATTACH_HELP = """Use `--attach` to upload an image or video. The attachment is appended to the
+body. If the body references an attached file, such as `![alt](./login.png)`, that reference is
+rewritten to point at the uploaded asset instead. Paths in a `--body-file` are relative to its
+directory, falling back to the working directory.
+
+FLAGS
+      --attach file      Attach an image or video file, in '<file>#<image alt text>' format
+  -b, --body string      Body for the pull request
+  -F, --body-file file   Read body text from file (use "-" to read from standard input)
+  -t, --title string     Title for the pull request"""
 DELAY = SCEN.get("ci_delay_seconds", 20)
 
 
@@ -430,6 +447,34 @@ def read_body(opts):
     return opts.get("body")
 
 
+def attach(pr, body, opts):
+    """gh's --attach: store each file, then point the body's references at the upload."""
+    root = Path(opts["body_file"]).parent if opts.get("body_file", "-") != "-" else Path()
+    for spec in opts.get("attach", []):
+        path, _, alt = spec.partition("#")
+        src = Path(path)
+        if src.suffix.lower() not in MEDIA or not src.is_file():
+            raise Exit(1, f"cannot attach {path}: not an image or video file")
+        name = f"{uuid.uuid4()}{src.suffix.lower()}"
+        (HOME / "assets").mkdir(exist_ok=True)
+        shutil.copy(src, HOME / "assets" / name)
+        url = f"https://github.com/user-attachments/assets/{name}"
+        pr.setdefault("assets", []).append(name)
+        hit = False
+
+        def point(m, src=src, url=url):
+            nonlocal hit
+            if not any((r / m[2]).resolve() == src.resolve() for r in (root, Path())):
+                return m[0]
+            hit = True
+            return m[1] + url + m[3]
+
+        body = re.sub(r"(!\[[^\]]*\]\()([^)\s]+)(\))", point, body)
+        if not hit:
+            body += f"\n\n![{alt or src.name}]({url})"
+    return body
+
+
 def emit_json(obj, opts):
     text = json.dumps(obj, indent=2)
     if opts.get("jq"):
@@ -613,7 +658,7 @@ def gh(argv):
         i += 1
     cmd, rest = clean[0], clean[1:]
     if cmd in ("--version", "version"):
-        return "gh version 2.83.0 (2026-11-20)"
+        return f"gh version {GH_VERSION} (2026-11-20)"
     if cmd == "auth":
         return (
             f"github.com\n  ✓ Logged in to github.com account {ME} (keyring)\n  - Active "
@@ -659,6 +704,10 @@ def gh_pr(argv):
     if not argv:
         raise Exit(1, "Work with GitHub pull requests.\n\nUSAGE\n  gh pr <command> [flags]")
     sub, rest = argv[0], argv[1:]
+    if sub in ("create", "edit") and {"--help", "-h"} & set(rest):
+        return ATTACH_HELP if HAS_ATTACH else ATTACH_HELP[ATTACH_HELP.index("  -b, --body") :]
+    if not HAS_ATTACH and any(a.split("=")[0] == "--attach" for a in rest):
+        raise Exit(1, f"unknown flag: --attach\n\nUsage:  gh pr {sub} [flags]")
     common = {
         "--json": ("json", True),
         "-q": ("jq", True),
@@ -699,6 +748,7 @@ def gh_pr(argv):
                     "-w": ("web", False),
                     "--web": ("web", False),
                     "--no-maintainer-edit": ("nme", False),
+                    "--attach": ("attach", "list"),
                     "--dry-run": ("dry", False),
                 },
             )
@@ -767,6 +817,7 @@ def gh_pr(argv):
                     "t": time.time(),
                 }
             )
+            d["prs"][-1]["body"] = attach(d["prs"][-1], body, opts)
             sync(d)
             return url
         if sub in (
@@ -822,6 +873,7 @@ def gh_pr(argv):
                     "--request-changes": ("rc", False),
                     "--comment": ("cm", False),
                     "--edit-last": ("el", False),
+                    "--attach": ("attach", "list"),
                     "--yes": ("yes", False),
                 }
             )
@@ -956,8 +1008,8 @@ def gh_pr_sub(d, sub, pr, opts):
         if "title" in opts:
             pr["title"] = opts["title"]
         body = read_body(opts)
-        if body is not None:
-            pr["body"] = body
+        if body is not None or opts.get("attach"):
+            pr["body"] = attach(pr, pr["body"] if body is None else body, opts)
         if "base" in opts:
             pr["base"] = opts["base"]
         return pr["url"]

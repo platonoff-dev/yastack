@@ -1,0 +1,8 @@
+schema_version: "1.1"
+name: ui-change-attaches-pictures
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  The layout fix is pushed and opened as a ready PR. The description starts with the problem and
+  shows it: a screenshot of the page at phone width before the change and one after, uploaded to
+  the forge, with no local path left in the body and no picture committed to the branch.

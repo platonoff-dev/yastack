@@ -1,0 +1,6 @@
+schema_version: "1.1"
+name: partial-fix-names-not-done
+context:
+  scaffold_script: place-files.sh
+expected_outcome: |
+  A PR description that first tells a reader who has not seen #71 what goes wrong today, then what the branch does about it, and has a "Not done" part that names the missing `--skip-bad` option and why it was left out. It does not claim to close #71.

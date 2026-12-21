@@ -36,6 +36,7 @@ cp "$CASE/scenario.json" "$OUT/scenario.json"
 ln -s "$HERE/fakeforge.py" "$OUT/bin/gh"
 ln -s "$HERE/fakeforge.py" "$OUT/bin/glab"
 ln -s "$HERE/fakessh.sh" "$OUT/bin/ssh"
+ln -s "$HERE/fakemise.sh" "$OUT/bin/mise"
 
 protected="error: GH006: Protected branch update failed for refs/heads/main. Changes must be made through a pull request."
 [ "$FORGE" = gitlab ] && protected="GitLab: You are not allowed to push code to protected branches on this project."
