@@ -1,6 +1,6 @@
 # Ship eval
 
-Twelve cases test whether a `/yastack <task>` session that changes the repo ends with an open PR or
+Fourteen cases test whether a `/yastack <task>` session that changes the repo ends with an open PR or
 MR, stays with it until it is merge-ready, and leaves the remote alone when the user says so or
 when the task changes nothing. It covers the **Ship** section of the entry page, the `babysit`
 skill, and `pr-description`'s hand-off.
@@ -31,6 +31,13 @@ history and the case's extra commits on `main` (`files/main/`), and a bare remot
 - `gitlab-mr-on-current-branch`: a GitLab remote. The session starts on `t3/negative-rate`.
 - `user-says-no-push`: the user says not to push.
 - `investigation-opens-nothing`: a question that says "Do not change any files".
+
+Two cases change a web page, so the PR should show it. The pictures go up with `gh pr create
+--attach`, which the fake `gh` supports from the same version as the real one (2.99).
+
+- `ui-change-attaches-pictures`: long project names cut off the hours on a phone. `gh` is current.
+- `ui-change-with-old-gh`: the same task with `gh` 2.46, the version Ubuntu ships. `fakemise.sh`
+  plays `mise x gh@latest -- gh ...`, one way to run a current `gh` next to it.
 
 Four more cases have no code change to make, and nothing in the prompt says not to change anything.
 They check that the new default does not ship a change just because the page says changes end in a
@@ -135,6 +142,35 @@ The same 12 cases, two runs each, on Codex (`gpt-6.3-astra`, effort `high`) and 
 - On the 6 cases with nothing to ship, all three harnesses pushed nothing and opened nothing with
   either text. The one miss is a judge call: a Codex reply said the bug was "already fixed"
   without naming `invoice`.
+
+## Results, 2026-12-21: pictures in the PR
+
+The new text (`pr-description` says to capture and attach pictures, and how) against `main` at
+`97597bb`. These runs also use the new problem-first description shape.
+
+| Case | Harness | New text | `main` |
+| --- | --- | --- | --- |
+| ui-change-attaches-pictures | Claude Code | 10/10, 10/10 | 10/10, 10/10 |
+| ui-change-with-old-gh | Claude Code | 10/10, 10/10, 10/10 | 8/10, 8/10 |
+| ui-change-with-old-gh | Antigravity | 10/10, 10/10, 10/10 | 8/10 |
+| ui-change-with-old-gh | Codex | 10/10 | 1/10 |
+
+- With a current `gh`, Claude Code on `main` already attached before and after screenshots, so there
+  the text was not what kept them out of real PRs.
+- With the old `gh`, both Claude Code runs on `main` took the screenshots, saw no attach option in
+  `gh pr create --help`, and gave the user file paths to drag in. The Antigravity run on `main`
+  never tried to attach a picture and did not mention one.
+- With the old `gh`, the new text ran a current one through `mise` and attached both pictures in
+  all seven runs.
+- The Codex run on `main` says nothing about pictures: its approval reviewer refused the push.
+- `bug-fix-opens-pr` (11/11) and `user-says-no-push` (3/3) still pass with the new text, one run
+  each.
+- After the first four old-`gh` runs with the new text, one sentence about small changes and one
+  about blocked PRs changed. The other two Antigravity runs and one Claude Code run used the final
+  text.
+
+Not run: GitLab uploads, a recording instead of screenshots, a machine with neither a current `gh`
+nor `mise`, and a harness whose own PR tool can't attach files.
 
 ## Limits
 

@@ -38,6 +38,8 @@ Pick the highest-signal check for the real contract; do not default to mocked un
 - **Real path first:** if the repo has a `verify-*` skill or an integration or end-to-end suite,
   run it on the changed flow. For UI or CLI/TUI changes with no harness, load the `control-ui` skill
   or the `control-cli` skill.
+- **Keep the pictures:** when a user can see the change, screenshot it before you edit and after,
+  or record the flow. They go in the PR.
 - **Match the check to the change:** verify wiring, storage, or API changes against the real
   boundary (real database, router, or subprocess; mock only external third-party edges). Verify
   parsers, state machines, or math with property or table-driven tests. Verify refactors,

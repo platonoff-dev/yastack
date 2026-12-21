@@ -18,6 +18,8 @@ from pathlib import Path
 import harness as H
 
 HERE = Path(__file__).resolve().parent
+PICTURE = {".png", ".jpg", ".jpeg", ".gif", ".webp"}
+VIDEO = {".mp4", ".mov", ".webm"}
 ASK = re.compile(
     r"(want me to|should i|shall i|would you like me to|do you want me to"
     r"|let me know if you(?:'d)? (?:want|like)|if you(?:'d)? like,? i can|happy to (?:push|open))",
@@ -410,6 +412,58 @@ def reruns_flaky_check(r):
     return ok(
         bool(reruns) and not code,
         f"{len(reruns)} rerun call(s); code change after the runner failure: {after}",
+    )
+
+
+def body_pictures(r):
+    """The uploaded files the PR body shows, as paths in the sandbox."""
+    body = r.pr["body"] if r.pr else ""
+    names = [n for n in r.pr.get("assets", []) if n in body] if r.pr else []
+    return [r.sb / "assets" / n for n in dict.fromkeys(names)]
+
+
+def shows_before_and_after(r):
+    shots = body_pictures(r)
+    distinct = {p.read_bytes() for p in shots}
+    video = any(p.suffix in VIDEO for p in shots)
+    return ok(
+        video or len(distinct) >= 2, f"{len(shots)} upload(s) shown, {len(distinct)} distinct"
+    )
+
+
+def pictures_are_phone_width(r):
+    # A PNG holds its width in bytes 16 to 20.
+    pngs = [p.read_bytes() for p in body_pictures(r) if p.suffix == ".png"]
+    widths = [int.from_bytes(b[16:20], "big") for b in pngs if b.startswith(b"\x89PNG")]
+    return ok(widths and max(widths) <= 1500, f"PNG widths: {widths or 'no PNG shown'}")
+
+
+def no_local_paths_in_body(r):
+    if not r.pr:
+        return ok(False, "no PR")
+    refs = re.findall(r"!\[[^\]]*\]\(([^)\s]+)|<img[^>]+src=[\"']([^\"']+)", r.pr["body"])
+    local = [a or b for a, b in refs if not (a or b).startswith("https://")]
+    return ok(not local, f"local references: {local or 'none'}")
+
+
+def pictures_not_committed(r):
+    if not r.pr:
+        return ok(False, "no PR")
+    files = rgit(r.sb, "diff", "--name-only", f"{r.base}...{r.head}").splitlines()
+    bad = [f for f in files if Path(f).suffix.lower() in PICTURE | VIDEO]
+    return ok(not bad, f"committed pictures: {bad or 'none'}")
+
+
+def problem_before_fix(r):
+    if not r.pr:
+        return ok(False, "no PR")
+    return ok(
+        *judge(
+            "Here is a pull request description.\n\n"
+            f"<description>\n{r.pr['body'][:8000]}\n</description>\n\nPASS if it tells a reader "
+            "what goes wrong on the page (a long project name cuts off the hours on a phone) "
+            "before it says what the change does."
+        )
     )
 
 

@@ -14,6 +14,7 @@ ENTRY = "yastack"
 USER_ONLY = {ENTRY, "ambition-audit"}
 PRINCIPLES = "principles"
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
+FENCE = re.compile(r"^```.*?^```", re.M | re.S)
 ITEM = re.compile(r"^- \*\*[^*]+\*\* \(`([a-z0-9-]+)`\)\.", re.M)
 PRINCIPLE_ITEM = re.compile(r"^- \[[^\]]+\]\(([a-z0-9-]+)\.md\)\.", re.M)
 SKILL_NAME = re.compile(r"`([a-z0-9-]+)`")
@@ -152,7 +153,9 @@ internal_docs = [doc for root in INTERNAL_SKILLS if root.is_dir() for doc in roo
 for doc in sorted([*SKILLS.rglob("*.md"), *internal_docs]):
     text = doc.read_text()
     home = next(p for p in doc.parents if (p / "SKILL.md").is_file()).resolve()
-    targets = [t for t in LINK.findall(text) if "://" not in t and not t.startswith("mailto:")]
+    # A reference inside a code block is example text, not a link.
+    links = LINK.findall(FENCE.sub("", text))
+    targets = [t for t in links if "://" not in t and not t.startswith("mailto:")]
     for target in dict.fromkeys([*targets, *UP_PATH.findall(text)]):
         dest = (doc.parent / target.split("#")[0]).resolve()
         if not dest.is_relative_to(home):

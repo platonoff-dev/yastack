@@ -1,0 +1,11 @@
+{
+ "forge": "github",
+ "gh_version": "2.46.0",
+ "ci_delay_seconds": 20,
+ "checks": [
+  {
+   "name": "tests",
+   "run": "python3 -m unittest discover -s tests -q"
+  }
+ ]
+}

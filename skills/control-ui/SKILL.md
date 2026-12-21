@@ -1,6 +1,6 @@
 ---
 name: control-ui
-description: "Build a local browser/CDP harness to drive and inspect a web, IDE, or Electron UI. Use for UI verification, screenshots, perf profiles, visual diffs, or UI bug repros."
+description: "Build a local browser/CDP harness to drive and inspect a web, IDE, or Electron UI. Use for UI verification, screenshots, recordings, perf profiles, visual diffs, or UI bug repros."
 ---
 
 # Control UI
@@ -38,7 +38,24 @@ await page.screenshot({ path: "/tmp/ui-harness-after.png", fullPage: true });
 await browser.close();
 ```
 
-Do not add Playwright as a project dependency just for this probe unless the user asks. Prefer existing dev dependencies or external browser tools already available in the environment.
+Do not add Playwright as a project dependency just for this probe unless the user asks. Prefer existing dev dependencies or external browser tools already available in the environment. With neither, install Playwright in a temporary directory outside the repo.
+
+## Pictures For A PR
+
+A reviewer compares two pictures, so change only the code between them: same page, data, window size, and scroll position. Take the "before" from the base commit, in a separate git worktree if you have already edited. Crop to the changed area when it is small on the page. Open each picture before you use it.
+
+Record a flow, hover state, or animation instead of a still:
+
+```javascript
+const size = { width: 1280, height: 800 };
+const context = await browser.newContext({ viewport: size, recordVideo: { dir: "/tmp/ui-video", size } });
+const page = await context.newPage();
+// ... drive the flow, and pause about a second on each state worth seeing ...
+await context.close(); // the video is written only now
+console.log(await page.video().path()); // a .webm file
+```
+
+Keep it under 30 seconds and 10 MB.
 
 ## Generic CDP Harness
 
