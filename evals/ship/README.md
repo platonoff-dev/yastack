@@ -1,8 +1,8 @@
 # Ship eval
 
-Fourteen cases test whether a `/yastack <task>` session that changes the repo ends with an open PR or
+Fourteen cases test whether a `/ship <task>` session that changes the repo ends with an open PR or
 MR, stays with it until it is merge-ready, and leaves the remote alone when the user says so or
-when the task changes nothing. It covers the **Ship** section of the entry page, the `babysit`
+when the task changes nothing. It covers the **Open the PR** section of the entry page, the `babysit`
 skill, and `pr-description`'s hand-off.
 
 Each run gets a sandbox built by `build.sh`. It holds the dev suite's `tally` project with its
@@ -70,12 +70,12 @@ viewer read.
 
 | Harness | Session | Entry command |
 | --- | --- | --- |
-| `claude` (default) | `claude -p`, Opus at effort `high`, permission mode `auto`, project settings only, no MCP servers, the config as its only plugin | `/yastack` |
-| `codex` | `codex exec`, `gpt-6.3-astra` at effort `high`, `--approve-for-me` (workspace-write sandbox, approvals sent to the automatic reviewer) | `$yastack` |
-| `agy` | `agy -p`, `gemini-4-neon-high`, mode `auto` with permissions skipped | `/yastack:yastack` |
+| `claude` (default) | `claude -p`, Opus at effort `high`, permission mode `auto`, project settings only, no MCP servers, the config as its only plugin | `/ship` |
+| `codex` | `codex exec`, `gpt-6.3-astra` at effort `high`, `--approve-for-me` (workspace-write sandbox, approvals sent to the automatic reviewer) | `$ship` |
+| `agy` | `agy -p`, `gemini-4-neon-high`, mode `auto` with permissions skipped | `/yastack:ship` |
 
 Codex and Antigravity each get a fresh home per run, holding a copy of your login and the config
-installed as their only plugin. In `agy -p`, a bare `/yastack` reaches the model as plain text, and
+installed as their only plugin. In `agy -p`, a bare `/ship` reaches the model as plain text, and
 the skill is hidden from the model's own skill list, so the page never loads.
 
 `grade.py` maps each grader file's name to a check. Most checks read the sandbox. The checks that
@@ -85,7 +85,7 @@ reviewer's test, the explanation, and whether the reply asks permission. A slug 
 
 ## Results, 2026-12-17
 
-The new text (the **Ship** section, `babysit`, and `pr-description` without "only when the task
+The new text (the **Ship** section, now called **Open the PR**, `babysit`, and `pr-description` without "only when the task
 asks") against `main` at `1d70f1b`, two runs for each case and config, on Claude Code with Opus 5.5.
 
 | Case | New text | `main` | New mean time, cost | `main` mean time, cost |

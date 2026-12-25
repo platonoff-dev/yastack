@@ -9,9 +9,20 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 SKILLS = ROOT / "skills"
 INTERNAL_SKILLS = [ROOT / ".agents" / "skills", ROOT / ".claude" / "skills"]
-ENTRY = "yastack"
+PLUGIN = "yastack"
+ENTRY = "ship"
 # Skills only the user runs explicitly. They disable model/implicit invocation; no route names them.
-USER_ONLY = {ENTRY, "ambition-audit"}
+USER_ONLY = {"ambition-audit"}
+# Skills the user starts by name. A user-only flag would also block "use ship" in the middle of a
+# message and in a brief for another agent, so the description carries the limit instead.
+ENTRY_POINTS = {ENTRY, "hmt"}
+NAMED_ONLY = re.compile(r"^Explicit-only: load it only when\b.*\bnames it\b.*\bnever load it\b")
+# Codex 0.176+ lists skills by name alone, so it matches an entry point to any idea or task and
+# never sees the description's limit. A policy file stops that, and "use hmt" in a message still
+# loads it.
+CODEX_GUARDED = USER_ONLY | ENTRY_POINTS
+# The one route into an entry point: a finished discussion turns into the work.
+ENTRY_ROUTES = {("hmt", ENTRY)}
 PRINCIPLES = "principles"
 LINK = re.compile(r"\]\(([^)#\s]+)(?:#[^)]*)?\)")
 FENCE = re.compile(r"^```.*?^```", re.M | re.S)
@@ -79,8 +90,8 @@ def check_manifests():
         except json.JSONDecodeError as exc:
             errors.append(f"{rel(path)}: invalid JSON ({exc})")
             continue
-        if data.get("name") != ENTRY:
-            errors.append(f"{rel(path)}: name is {data.get('name')!r}, expected {ENTRY!r}")
+        if data.get("name") != PLUGIN:
+            errors.append(f"{rel(path)}: name is {data.get('name')!r}, expected {PLUGIN!r}")
         if path.parent.name == ".claude-plugin" and "version" in data:
             errors.append(f"{rel(path)}: drop 'version' so every commit is a version")
         if path.parent.name == ".codex-plugin" and data.get("skills") != "./skills/":
@@ -100,8 +111,8 @@ def check_manifests():
             errors.append(f"{rel(path)}: invalid JSON ({exc})")
             continue
         names = [p.get("name") for p in data.get("plugins") or [] if isinstance(p, dict)]
-        if ENTRY not in names:
-            errors.append(f"{rel(path)}: does not list plugin {ENTRY!r}")
+        if PLUGIN not in names:
+            errors.append(f"{rel(path)}: does not list plugin {PLUGIN!r}")
 
 
 check_manifests()
@@ -126,8 +137,17 @@ for skill in skill_dirs:
             f"{rel(md)}: description is {len(fm['description'])} chars, max {MAX_DESCRIPTION};"
             " it sits in every session's skill list"
         )
-    # Only USER_ONLY skills disable model/implicit invocation. Both Claude/Gemini frontmatter
-    # and Codex agents/openai.yaml must agree.
+    if skill.name in ENTRY_POINTS and not (
+        NAMED_ONLY.search(fm.get("description", ""))
+        and all(f"{sigil}{skill.name}" in fm["description"] for sigil in "/$")
+    ):
+        errors.append(
+            f"{rel(md)}: an entry point's description starts 'Explicit-only: load it only when ..."
+            f" names it', gives /{skill.name} and ${skill.name}, and says 'never load it' without"
+            " the name"
+        )
+    # Only USER_ONLY skills disable model invocation in the frontmatter that Claude and Antigravity
+    # read. Codex reads agents/openai.yaml instead.
     user_only = skill.name in USER_ONLY
     if (fm.get("disable-model-invocation") == "true") != user_only:
         want = "'disable-model-invocation: true'" if user_only else "no 'disable-model-invocation'"
@@ -136,19 +156,21 @@ for skill in skill_dirs:
     has_openai_guard = openai_yaml.is_file() and bool(
         IMPLICIT_FALSE.search(openai_yaml.read_text())
     )
-    if has_openai_guard != user_only:
-        if user_only:
+    codex_guarded = skill.name in CODEX_GUARDED
+    if has_openai_guard != codex_guarded:
+        if codex_guarded:
             errors.append(
-                f"{rel(openai_yaml)}: needs 'allow_implicit_invocation: false' for Codex parity"
+                f"{rel(openai_yaml)}: needs 'allow_implicit_invocation: false'"
+                " so Codex does not load it on its own"
             )
         else:
             errors.append(
-                f"{rel(openai_yaml)}: non-user-only skill must not disable implicit invocation"
+                f"{rel(openai_yaml)}: only CODEX_GUARDED skills disable implicit invocation"
             )
 
 # A path resolves only against the loaded skill's base directory, so links and paths stay inside
 # one skill. Reach a skill through the harness's skill loader, a principle through the principles
-# skill, and a playbook only from yastack.
+# skill, and a playbook only from the ship entry point.
 internal_docs = [doc for root in INTERNAL_SKILLS if root.is_dir() for doc in root.rglob("*.md")]
 for doc in sorted([*SKILLS.rglob("*.md"), *internal_docs]):
     text = doc.read_text()
@@ -209,6 +231,10 @@ for path in sorted(SKILLS.rglob("*.md")):
                 errors.append(f"{rel(path)}:{n}: names missing skill {name!r}")
             elif name in USER_ONLY and not path.is_relative_to(SKILLS / name):
                 errors.append(f"{rel(path)}:{n}: routes to user-only skill {name!r}")
+            elif name in ENTRY_POINTS:
+                home = path.relative_to(SKILLS).parts[0]
+                if home != name and (home, name) not in ENTRY_ROUTES:
+                    errors.append(f"{rel(path)}:{n}: routes to entry point {name!r}")
         if HARNESS_ISMS.search(line):
             errors.append(f"{rel(path)}:{n}: harness-specific name; describe the capability")
 
@@ -226,7 +252,7 @@ for path in sorted(SKILLS.rglob("*.md")):
 entry_md = SKILLS / ENTRY / "SKILL.md"
 if entry_md.is_file():
     text = entry_md.read_text()
-    names = {p.name for p in skill_dirs} - USER_ONLY
+    names = {p.name for p in skill_dirs} - USER_ONLY - ENTRY_POINTS
     playbook_dir = SKILLS / ENTRY / "playbooks"
     playbooks = {p.stem for p in playbook_dir.glob("*.md")} if playbook_dir.is_dir() else set()
 

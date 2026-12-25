@@ -69,7 +69,7 @@ for fp in files:
             elif (
                 it.get("type") == "text"
                 and d.get("type") == "user"
-                and re.search(r"(^|\s)[/$]yastack\b", it.get("text", ""))
+                and re.search(r"(^|\s)[/$](?:yastack|ship|hmt)\b", it.get("text", ""))
             ):
                 yastack_sessions.add(sess)
         # codex: function_call arguments
@@ -79,7 +79,7 @@ for fp in files:
             "custom_tool_call",
         ):
             scan_text(sess, json.dumps(msg))
-            if "skills/yastack/SKILL.md" in json.dumps(msg):
+            if re.search(r"skills/(?:yastack|ship|hmt)/SKILL\.md", json.dumps(msg)):
                 yastack_sessions.add(sess)
 print(f"transcripts scanned: {total_sessions}; with yastack activity: {len(yastack_sessions)}")
 print("\n# Skill loads (count, distinct sessions)")

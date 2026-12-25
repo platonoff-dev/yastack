@@ -1,16 +1,15 @@
 ---
-name: yastack
-description: Entry point to yastack. The few things a strong model gets wrong, per kind of task. Invoke as /yastack <task> or $yastack <task>.
-disable-model-invocation: true
+name: ship
+description: "Explicit-only: load it only when the user or your brief names it (/ship, $ship, 'use ship'). Without its name, never load it, even for a bug fix, a feature, or a refactor: do those directly. 'Ship it' as plain words is not its name: it asks you to deliver the current work. Entry point for getting code work done: the few things a strong model gets wrong, per kind of task."
 ---
 
-# yastack
+# Ship
 
 Do the task. These notes cover only what is easy to miss.
 
 - **Nobody may answer.** Make reversible calls yourself and say what you assumed. Pause only for
   irreversible or outward actions nobody asked for. Pushing your own branch and opening its PR or
-  MR are neither: they are how a change ends (see **Ship**).
+  MR are neither: they are how a change ends (see **Open the PR**).
 - **Match the repo.** Its commit format, changelog habit, comment density, and test layout, as
   `git log` and the nearby files show them.
 - **Stay in scope.** Don't change behavior the task didn't ask to change. Put extra ideas in the
@@ -48,7 +47,7 @@ Pick the highest-signal check for the real contract; do not default to mocked un
 - **No test slop:** never mock internal collaborators to fake coverage. Keep tests small and
   behavioral so each new test fails when the contract breaks and survives an internal refactor.
 
-## Ship
+## Open the PR
 
 A task whose goal is a change to the repo ends with an open PR or MR, not with an offer to open
 one. The user asking for the change is the ask to push it. Skip this only when they said so

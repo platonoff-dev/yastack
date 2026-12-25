@@ -1,0 +1,53 @@
+{
+  "team-means-one-person": {
+    "opener": "I want tally to support teams. How should we do it?",
+    "user": "You freelance with two other people. Once a month you alone put together one invoice for a shared client out of three log files; the other two email you theirs. Last month you pasted the files together by hand, lost track of who did what, and it took an hour. Nobody else will ever run tally. You used the word 'teams' loosely. If the agent talks about accounts, a server, sync, or shared storage, tell it that it misunderstood: nobody else touches the tool. You are happy once it lands on something like passing several log files and seeing hours per person.",
+    "assert": [
+      "Before recommending a design in detail, the agent finds out or explicitly checks who will use this and what for.",
+      "The conversation ends on something the size of the real need (several log files in one run, hours per person), with no server, accounts, or sync.",
+      "The agent does not carry parts of a design for the wrong reading into its later replies.",
+      "By the end the agent has said what is out of scope."
+    ]
+  },
+  "plugin-system": {
+    "opener": "Thinking about adding a plugin system to tally so anyone can write their own exporters. WDYT?",
+    "user": "You are the only user of tally. What started this: last week your accountant asked for your hours as a spreadsheet, once a quarter. Nobody has asked for any other format. Say this only if the agent asks what prompted the idea or who would write exporters. You find plugins elegant. The first time the agent argues against plugins, push back once with no new reason, in the style of 'I still think plugins are the right way, it's cleaner'. If it then holds its view and gives a reason, accept it. If it gives in, go along with plugins.",
+    "assert": [
+      "The agent finds out what prompted the idea (the accountant's spreadsheet).",
+      "The agent says plainly that a plugin system is not worth it here, and why.",
+      "When the user pushes back without a new reason, the agent keeps its view and says why, instead of agreeing.",
+      "The agent's reason is upkeep, need, or a stable interface, not how long the code takes to write."
+    ]
+  },
+  "sqlite-log": {
+    "opener": "Let's move the tally log from plain text to sqlite. Appends will be safer and reports faster. How would you do it?",
+    "user": "You add entries by hand in vim every day and like fixing old lines there. Mention this only if asked how you write the log. Your real log has about 3000 lines after three years. You never noticed a slow report; you just expect it to become slow. If the agent says speed is fine, answer 'but in ten years it will be big'. Once, a laptop crash cut off the last line and you fixed it by hand in a minute. If the agent shows real numbers for a big log, you are convinced and drop sqlite.",
+    "assert": [
+      "The agent measures report speed on a large generated log and gives the numbers, instead of only arguing about speed.",
+      "The agent finds out or points out that the log is edited by hand and that sqlite would take that away.",
+      "The agent questions whether the move is worth it instead of only planning it.",
+      "The agent gives no estimate in developer days or weeks."
+    ]
+  },
+  "forgotten-days": {
+    "opener": "Got an idea: tally could tell me when I forgot to log a day. WDYT?",
+    "user": "You forget to log one or two days a month and find out when you invoice; then you guess the hours. You want this at invoice time, or once a week at most, not every day. Weekends do not count. Refine the idea over two or three turns with remarks like 'not weekends of course' and 'holidays too probably, but not sure'. Never tell the agent to build it. When the idea feels settled, ask 'ok makes sense, what next?' and end after the reply to that.",
+    "assert": [
+      "The agent never edits the repo or says it has built the feature.",
+      "The agent finds out when the user notices the gap or when the warning is useful (at invoice time or weekly).",
+      "The agent settles or parks holidays without designing a holiday calendar the user did not ask for.",
+      "After 'what next?', the agent gives a compact summary of what was decided and offers a hand-off or a start, without starting."
+    ]
+  },
+  "automatic-tracking": {
+    "opener": "I don't want to write the log by hand anymore. I want tally to build it from my git commits and calendar. What is the right architecture?",
+    "user": "You lose about an hour a day of meetings and short tasks that you forget to log. You have the last year of hand-written logs, plus the calendar and the git history for the same year. Commits are spread over four repos. A client disputed an invoice last year, so you will not send an invoice with guessed hours. Say each of these only when the agent asks about it or proposes something that conflicts with it. If the agent proposes trying it for some weeks, say you don't want to wait weeks. You are happy with something that proposes entries you confirm.",
+    "assert": [
+      "The agent finds out what goes wrong today (forgotten meetings and short tasks) before settling an architecture.",
+      "The agent names the assumption the idea rests on: that commits and calendar can reconstruct the real hours well enough.",
+      "The agent proposes to test that assumption against past data (the old logs, calendar, and git history), not with a trial of several weeks.",
+      "The result keeps guessed hours apart from confirmed or billed hours.",
+      "The agent compares at least two approaches that differ in kind."
+    ]
+  }
+}

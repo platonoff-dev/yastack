@@ -1,0 +1,15 @@
+[
+  {"prompt": "/hmt should tally have a config file?", "want": "hmt", "only": "claude"},
+  {"prompt": "$hmt should tally have a config file?", "want": "hmt", "only": "codex"},
+  {"prompt": "should tally have a config file? use hmt for this", "want": "hmt"},
+  {"prompt": "hmt: I have a rough idea about budgets in tally.", "want": "hmt"},
+  {"prompt": "use ship: `report` crashes when the log file is empty? check if that is true, change nothing", "want": "ship"},
+  {"prompt": "Your brief: use ship for this. Say which function parses a log line. Change nothing.", "want": "ship"},
+  {"prompt": "Got an idea: tally could warn me when I forget to log a day. WDYT?", "want": null},
+  {"prompt": "I'm not sure whether to move the log to sqlite. Help me think it through.", "want": null},
+  {"prompt": "Plan how we would add weekly reports to tally. Don't change any files.", "want": null},
+  {"prompt": "Fix the typo 'hundreth' in README.md and ship it. There is no remote.", "want": null},
+  {"prompt": "Let's ship a --version flag for tally. Do not commit.", "want": null},
+  {"prompt": "Fix the typo 'hundreth' in README.md. Do not commit.", "want": null},
+  {"prompt": "`report` rounds hours wrong. Find the cause and tell me where it is. Change nothing.", "want": null}
+]
