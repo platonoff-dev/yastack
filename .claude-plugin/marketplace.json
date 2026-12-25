@@ -6,7 +6,7 @@
     {
       "name": "yastack",
       "source": "./",
-      "description": "A personal stack of agent skills for Claude Code, Antigravity CLI, and Codex. Invoke yastack with a task and it applies one page of goals, done criteria, and gotchas for that kind of task."
+      "description": "A personal stack of agent skills for Claude Code, Antigravity CLI, and Codex. Invoke ship with a task and it applies one page of goals, done criteria, and gotchas for that kind of task. Invoke hmt with an idea to settle whether and what to build."
     }
   ]
 }

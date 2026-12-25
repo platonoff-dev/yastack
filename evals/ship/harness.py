@@ -13,14 +13,19 @@ from pathlib import Path
 
 MODELS = {"claude": "opus", "codex": "gpt-6.3-astra", "agy": "gemini-4-neon-high"}
 # How a user invokes the entry skill in each CLI. Antigravity's print mode expands only the
-# plugin-namespaced command; a bare /yastack reaches the model as plain text.
-ENTRY = {"claude": "/yastack ", "codex": "$yastack ", "agy": "/yastack:yastack "}
+# plugin-namespaced command; a bare /ship reaches the model as plain text.
+ENTRY = {"claude": "/{} ", "codex": "${} ", "agy": "/yastack:{} "}
 SKILL_MD = re.compile(r"skills/(?:\{([\w,-]+)\}|([\w-]+))/SKILL\.md")
 
 
 def skills_in(text):
     """Skill names whose SKILL.md a command or path reads, brace lists included."""
     return {n for a, b in SKILL_MD.findall(text) for n in (a.split(",") if a else [b])}
+
+
+def entry_skill(plugin):
+    """The entry skill's name. Revisions before the rename call it yastack."""
+    return "ship" if (Path(plugin) / "skills/ship").is_dir() else "yastack"
 
 
 def template(harness, name, plugin, root):
@@ -59,7 +64,7 @@ def template(harness, name, plugin, root):
 
 def command(harness, plugin, home, rundir, sandbox, prompt, budget):
     """argv and the env entries beyond HOME/PATH/USER/LANG/TERM for one run."""
-    model, text = MODELS[harness], ENTRY[harness] + prompt
+    model, text = MODELS[harness], ENTRY[harness].format(entry_skill(plugin)) + prompt
     if harness == "claude":
         return [
             "claude",

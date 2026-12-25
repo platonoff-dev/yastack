@@ -2,7 +2,7 @@
 """Run the ship eval's cases in fresh headless sessions of one harness. See README.md.
 
 Each run gets its own sandbox (fake forge, bare remote, session repo), is invoked through the
-harness's entry command (`/yastack <prompt>` in Claude Code) with one stack variant as the
+harness's entry command (`/ship <prompt>` in Claude Code) with one stack variant as the
 plugin, and leaves its transcript, timing, and a readable record of what reached the forge in the
 run directory, in the layout skill-creator's viewer and aggregate_benchmark.py read:
 

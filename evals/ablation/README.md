@@ -5,7 +5,7 @@ installs the stack into seeded code projects (`suites/*/fixture/`, small stdlib 
 fresh, isolated Claude Code sessions against their tasks. Hidden probes and a blinded judge from
 another vendor grade each run, and the cost of each run is recorded.
 
-- **A@rev** is the stack at a revision, invoked as `/yastack <task>`, at effort `high`.
+- **A@rev** is the stack at a revision, invoked as `/ship <task>` (`/yastack` before the rename), at effort `high`.
 - **C** has no skills, with a plain prompt, at effort `high`.
 - **X** has no skills, with a plain prompt, at effort `xhigh`.
 
@@ -27,7 +27,7 @@ python3 evals/ablation/verify_probes.py evals/ablation/suites/dev
 Conditions differ only in the plugin and the effort level. Model `opus`, permission mode `auto`,
 `--max-budget-usd 25`, a 50 minute timeout, and a clean environment are the same in all of them.
 
-- **A** is the stack at `rev` (`skills/` from `git archive`), invoked as `/yastack <task>`, effort
+- **A** is the stack at `rev` (`skills/` from `git archive`), invoked as `/ship <task>` (`/yastack` before the rename), effort
   `high`.
 - **C** has no skills, with a plain prompt, effort `high`.
 - **X** has no skills, with a plain prompt, effort `xhigh`.

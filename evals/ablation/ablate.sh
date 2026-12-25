@@ -42,8 +42,8 @@ if [ "${1:-}" = "--one" ]; then
     git -C "$out/repo" branch -q -u origin/main
   fi
   base=$(git -C "$out/repo" rev-parse HEAD)
-  prompt=$(python3 - "$SUITE/tasks.json" "$task" "$cond" <<'PY'
-import json, sys
+  prompt=$(python3 - "$SUITE/tasks.json" "$task" "$cond" "$WORK/variants/$cond" <<'PY'
+import json, os, sys
 spec = json.load(open(sys.argv[1]))[sys.argv[2]]
 spec = spec if isinstance(spec, dict) else {"prompt": spec}
 parts = [
@@ -56,7 +56,8 @@ parts = [
 ]
 if spec.get("code_change", True):
     parts.append("Commit your finished work on the current branch.")
-print(("/yastack " if sys.argv[3] == "A" else "") + " ".join(parts))
+entry = "ship" if os.path.isdir(sys.argv[4] + "/skills/ship") else "yastack"
+print((f"/{entry} " if sys.argv[3] == "A" else "") + " ".join(parts))
 PY
 )
   effort=high
@@ -119,7 +120,7 @@ if [ ! -d "$WORK/fixture/.git" ]; then
   fi
 fi
 
-# A: the stack at REV, prompt starts with /yastack. P: the same plugin with a plain prompt
+# A: the stack at REV, prompt starts with /ship (/yastack before the rename). P: the same plugin with a plain prompt
 # (exploratory). C and X: the same plugin with skills/ emptied (X differs only in effort).
 for cond in $CONDS; do
   dir="$WORK/variants/$cond"

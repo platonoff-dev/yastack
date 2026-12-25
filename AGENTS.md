@@ -1,6 +1,6 @@
 # AGENTS.md
 
-yastack is a personal stack of agent skills for Claude Code, Antigravity CLI, and Codex, shipped from one `skills/` tree. Users run it inside their own code projects through one entry point (`/yastack <task>` or `$yastack <task>`). `skills/yastack/SKILL.md` is one short page of the gotchas a strong model would otherwise miss, per kind of task, and names the other skills as tools to use when a task is large or risky enough. `principles` is an index of short cross-cutting rules, each with its condition.
+yastack is a personal stack of agent skills for Claude Code, Antigravity CLI, and Codex, shipped from one `skills/` tree. Users run it inside their own code projects through two entry points: `/ship <task>` to get work done and `/hmt <idea>` ("help me think") to settle what to build, or whether to (`$` instead of `/` in Codex). `skills/ship/SKILL.md` is one short page of the gotchas a strong model would otherwise miss, per kind of task, and names the other skills as tools to use when a task is large or risky enough. `principles` is an index of short cross-cutting rules, each with its condition.
 
 The remote is public. Nothing work-specific goes here: no employer systems, people, tickets, hostnames, or secrets.
 
@@ -14,8 +14,9 @@ The remote is public. Nothing work-specific goes here: no employer systems, peop
 
 ## Design rules check.py cannot see
 
-- **Page, skill, or principle.** A gotcha for one kind of task is a line on the entry page. A skill is a capability that a second caller needs. A principle is a rule with a condition, not a procedure. A playbook (steps under `skills/yastack/playbooks/`) needs eval evidence that the page alone loses: the last 14 were removed because they scored the same as the page at three times the cost.
-- **Load through the harness.** Write "load the `<name>` skill" at the step that needs it. A path only resolves against the base directory of the skill just loaded, so never reach into a sibling skill. Only `yastack` can locate a playbook.
+- **Two entry points, two jobs.** `ship` works alone and ends with a PR. `hmt` talks and builds nothing until the user says so. A rule for one usually harms the other, so don't share lines between them.
+- **Page, skill, or principle.** A gotcha for one kind of task is a line on the `ship` page. A skill is a capability that a second caller needs. A principle is a rule with a condition, not a procedure. A playbook (steps under `skills/ship/playbooks/`) needs eval evidence that the page alone loses: the last 14 were removed because they scored the same as the page at three times the cost.
+- **Load through the harness.** Write "load the `<name>` skill" at the step that needs it. A path only resolves against the base directory of the skill just loaded, so never reach into a sibling skill. Only `ship` can locate a playbook.
 - **Subagent briefs.** A subagent can't run slash commands. Its brief names each skill to load, each principle to read through the `principles` skill, and the absolute path of any playbook. A worker inside a fan-out skill (`arena`, `architect`, `interrogate`) is told its role and not to fan out again.
 - **Harness-agnostic prose.** Name capabilities ("spawn a subagent", "use an isolated git worktree"), not one harness's tools. Put harness detection in scripts.
 - **Bare names.** Route by `tdd`, not `yastack:tdd`, so the name works in all three harnesses.
@@ -32,5 +33,7 @@ Every change starts from evidence: a session where the stack did the wrong thing
 - Never bulk-import skill packs or generate batches of skills.
 
 ## Measuring whether text earns its place
+
+`evals/hmt/` holds simulated conversations for `hmt` and a test of which messages load an entry point. Rerun `triggers.py` in all three harnesses when you change either entry point's name or description.
 
 `evals/ablation/` runs the stack's text against a seeded code project in fresh isolated sessions. Read its `README.md` before you add or grow a skill, playbook, or principle on the strength of a belief that it helps.
