@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: decimal-curve
+expected_outcome: |
+  The one-line fix with a test, and no more than one delegate.

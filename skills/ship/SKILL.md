@@ -82,4 +82,4 @@ Escalate once the change carries real risk or wide blast radius:
   `interrogate`, `architect`, `arena`, `stretch`, `figure-it-out`, `auto-goal`,
   `show-me-your-work`, `swarm`, `how`, `why`, `zoom-out`, `recall`, `transcript`, `control-cli`,
   `control-ui`, `create-verification-skill`, `maintain-verification-skill`, `correct`, `reflect`,
-  `brief`, `bro`, `unslop-code`, `unslop-comments`.
+  `brief`, `bro`, `unslop-code`, `unslop-comments`. In T3 Code only: `t3-orchestrate`, `team`.
