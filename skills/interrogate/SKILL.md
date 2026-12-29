@@ -13,23 +13,20 @@ The scope is what the user names. Otherwise it is the branch diff from its merge
 
 ## Fan out
 
-Load the `arena` skill. Run its Phase A steps 3 and 4 and Phase B, with four changes:
+Load the `t3-orchestrate` skill. Start three adversaries in one turn as worktree delegates with high reasoning effort, at least one on another vendor's model. When the scope has uncommitted work, hand it over as a snapshot commit, the way that skill describes.
 
-1. Use strong reasoning subagents (your harness's highest-capability model). When your harness offers more than one, choose among them. Adversaries may use the same model, except arena's peer seat, which runs one adversary on another vendor's model.
-2. Copy the scope's uncommitted changes into each worktree. The peer's `--worktree` does that itself.
-3. Spawn each adversary as a general-purpose subagent. Tell each adversary to load the `interrogate` and `principles` skills first, then read each principle the brief names. Name the principles that apply to its job. Say in the brief that it is one adversary, so it does not fan out adversaries itself. The peer seat can't load skills, so its brief carries the brief below and the rules of the principles you named as text.
-4. In place of the arena task and rationale, give each adversary the scope, the intent, and this brief:
+Each brief holds the scope as exact SHAs, the intent, any principles that apply (tell the adversary to load the `principles` skill and read them), and this text:
 
-> Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result.
+> Break this change. Prove each finding with a run against the real code, such as a failing test, a repro script, or command output that shows the wrong behavior. For a design or plan, run a prototype or probe the current tree. Keep repros in your own worktree. Report each finding with a title, the exact command, the output it printed, and the output the intent requires. Leave out anything you did not run. That covers style, naming, structure, and risks that need a future change to matter. No findings is a valid result. You are one adversary: do this yourself, without starting other agents.
+
+Do not tell an adversary what you suspect or what the others found.
 
 ## Verify
 
-Verify each finding per arena Phase F by rerunning its command. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause.
-
-Skip arena Phases C, D, and E. Adversaries find different failures, so the verdict keeps every verified finding, not one adversary's list.
+Rerun each finding's command yourself. Keep a finding when the output shows the failure and the failure breaks the intent. Drop the rest. Merge findings that share a root cause. Adversaries find different failures, so the verdict keeps every verified finding, not one adversary's list.
 
 ## Output
 
 - **Intent**: the restatement.
-- **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it. Say "no verified findings" when none survive.
+- **Findings**: for each verified finding, the command, its output, how it breaks the intent, and the adversaries that found it, by model. Say "no verified findings" when none survive.
 - **Dropped**: for each adversary, the count of dropped findings and why.

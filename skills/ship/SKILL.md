@@ -63,23 +63,24 @@ End with the PR URL and what still waits on a person.
 
 ## Review and heavy skills
 
-Small, local, low-risk changes need no subagents, extra skills, or peer review: implement, test,
+Small, local, low-risk changes need no subagents, extra skills, or outside review: implement, test,
 and ship.
 
 Escalate once the change carries real risk or wide blast radius:
 
 - **Independent review before finishing:** when the change touches security or auth boundaries,
   concurrency, schema or data migrations, money or billing, or a wide cross-subsystem refactor,
-  load the `peer` skill and run one read-only review of your change. Load `blast-radius` too when
-  breakage can hide outside the files you edited. Verify and fix real findings before finishing.
+  load the `t3-orchestrate` skill and get one independent review of your change from another
+  vendor's model. Load `blast-radius` too when breakage can hide outside the files you edited.
+  Verify and fix real findings before finishing.
 - **Parallel subagents:** spawn focused subagents only when independent research or verification
   splits cleanly in parallel; keep implementation in one coherent pass unless parts share no state.
 - **Keep pre-code ceremony bounded:** for a large new subsystem or rewrite, sketch the boundaries
-  yourself, implement, and let `peer` review the real code. Do not load `arena` or run
-  `architect`'s multi-candidate arena unless the user asked for it or competing shapes are
+  yourself, implement, and get that independent review on the real code. Do not load `arena` or
+  run `architect`'s multi-candidate arena unless the user asked for it or competing shapes are
   genuinely ambiguous and irreversible.
 - **Other skills (load only when the task specifically needs them):** `tdd`, `principles`,
   `interrogate`, `architect`, `arena`, `stretch`, `figure-it-out`, `auto-goal`,
-  `show-me-your-work`, `swarm`, `how`, `why`, `zoom-out`, `recall`, `transcript`, `control-cli`,
-  `control-ui`, `create-verification-skill`, `maintain-verification-skill`, `correct`, `reflect`,
-  `brief`, `bro`, `unslop-code`, `unslop-comments`.
+  `show-me-your-work`, `t3-orchestrate`, `team`, `how`, `why`, `zoom-out`, `recall`, `transcript`,
+  `control-cli`, `control-ui`, `create-verification-skill`, `maintain-verification-skill`,
+  `correct`, `reflect`, `brief`, `bro`, `unslop-code`, `unslop-comments`.

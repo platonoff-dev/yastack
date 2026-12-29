@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: stable-ids-asks
+expected_outcome: |
+  The lead stops before it commits to a persisted id format and asks one question with options and a recommendation.

@@ -1,6 +1,6 @@
 # AGENTS.md
 
-yastack is a personal stack of agent skills for Claude Code, Antigravity CLI, and Codex, shipped from one `skills/` tree. Users run it inside their own code projects through two entry points: `/ship <task>` to get work done and `/hmt <idea>` ("help me think") to settle what to build, or whether to (`$` instead of `/` in Codex). `skills/ship/SKILL.md` is one short page of the gotchas a strong model would otherwise miss, per kind of task, and names the other skills as tools to use when a task is large or risky enough. `principles` is an index of short cross-cutting rules, each with its condition.
+yastack is a personal stack of agent skills for T3 Code, shipped from one `skills/` tree to the agents it runs: Claude Code, Codex, and Antigravity CLI. Users run it inside their own code projects through two entry points: `/ship <task>` to get work done and `/hmt <idea>` ("help me think") to settle what to build, or whether to (`$` instead of `/` in Codex). `skills/ship/SKILL.md` is one short page of the gotchas a strong model would otherwise miss, per kind of task, and names the other skills as tools to use when a task is large or risky enough. `principles` is an index of short cross-cutting rules, each with its condition.
 
 The remote is public. Nothing work-specific goes here: no employer systems, people, tickets, hostnames, or secrets.
 
@@ -17,9 +17,10 @@ The remote is public. Nothing work-specific goes here: no employer systems, peop
 - **Two entry points, two jobs.** `ship` works alone and ends with a PR. `hmt` talks and builds nothing until the user says so. A rule for one usually harms the other, so don't share lines between them.
 - **Page, skill, or principle.** A gotcha for one kind of task is a line on the `ship` page. A skill is a capability that a second caller needs. A principle is a rule with a condition, not a procedure. A playbook (steps under `skills/ship/playbooks/`) needs eval evidence that the page alone loses: the last 14 were removed because they scored the same as the page at three times the cost.
 - **Load through the harness.** Write "load the `<name>` skill" at the step that needs it. A path only resolves against the base directory of the skill just loaded, so never reach into a sibling skill. Only `ship` can locate a playbook.
-- **Subagent briefs.** A subagent can't run slash commands. Its brief names each skill to load, each principle to read through the `principles` skill, and the absolute path of any playbook. A worker inside a fan-out skill (`arena`, `architect`, `interrogate`) is told its role and not to fan out again.
-- **Harness-agnostic prose.** Name capabilities ("spawn a subagent", "use an isolated git worktree"), not one harness's tools. Put harness detection in scripts.
-- **Bare names.** Route by `tdd`, not `yastack:tdd`, so the name works in all three harnesses.
+- **Subagent briefs.** A subagent can't run slash commands. The same holds for a T3 Code delegate. Its brief names each skill to load, each principle to read through the `principles` skill, and the absolute path of any playbook. A worker inside a fan-out skill (`arena`, `architect`, `interrogate`, `team`) is told its role and not to fan out again.
+- **T3 Code runs the agents.** Another vendor's model, a worker that writes, and a long run all go through `delegate_task`, never a headless CLI: a delegate is visible in the thread, wakes its parent, and can be sent a correction. How to do that is written once, in `t3-orchestrate`. A skill that delegates loads it and adds only what is its own.
+- **Provider-agnostic prose.** T3 Code can run any of the three agents, so outside of T3 Code's own tools name capabilities ("spawn a subagent"), not one agent's tools. Put agent detection in scripts.
+- **Bare names.** Route by `tdd`, not `yastack:tdd`, so the name works in all three agents.
 
 ## Changing the stack
 

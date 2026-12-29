@@ -71,7 +71,8 @@ Most planning advice assumes that writing code is the expensive part. It is not 
 
 Load a skill only when the conversation needs it: `how` or `why` for existing code and past
 decisions, `zoom-out` for a pile of problems in one area, `architect` when they want types and
-module boundaries, `interrogate` or `peer` before a decision that is hard to undo.
+module boundaries, `interrogate` or a second opinion from another vendor's model (`t3-orchestrate`)
+before a decision that is hard to undo.
 
 ## Finish
 
