@@ -42,8 +42,10 @@ SKILL_REF = re.compile(r"`([a-z0-9-]+)` skill\b")
 EXTERNAL_SKILLS = {"code-review"}
 MAX_DESCRIPTION = 450
 LONG_DASH = "\u2014"
-# Harness-specific names that break the other harnesses. Say the capability instead.
+# Names that only one of the agents knows. Say the capability instead.
 HARNESS_ISMS = re.compile(r"subagent_type|TodoWrite|~/\.cursor|\.mdc\b|\byastack:[a-z]")
+# Another agent runs as a T3 Code delegate. A headless CLI run is invisible in the thread.
+HEADLESS = re.compile(r"\b(?:claude (?:-p|--print)|codex (?:exec|review)|agy -)")
 
 errors = []
 
@@ -237,6 +239,8 @@ for path in sorted(SKILLS.rglob("*.md")):
                     errors.append(f"{rel(path)}:{n}: routes to entry point {name!r}")
         if HARNESS_ISMS.search(line):
             errors.append(f"{rel(path)}:{n}: harness-specific name; describe the capability")
+        if HEADLESS.search(line):
+            errors.append(f"{rel(path)}:{n}: headless agent run; delegate with `t3-orchestrate`")
 
 for path in sorted((SKILLS / PRINCIPLES).glob("*.md")):
     body = re.sub(r"\A(?:<!--.*?-->\s*)*", "", path.read_text(), flags=re.S)

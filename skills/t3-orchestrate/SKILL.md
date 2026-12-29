@@ -1,11 +1,11 @@
 ---
 name: t3-orchestrate
-description: "Delegate through T3 Code's own tools: pick native subagent, shared delegate, or worktree delegate; get another vendor's model; brief, integrate, and reuse workers. Use in T3 Code before you call delegate_task, or for a cross-vendor review, parallel implementers, or competing candidates there."
+description: "Delegate through T3 Code's own tools: pick native subagent, shared delegate, or worktree delegate; get another vendor's model; brief, integrate, and reuse workers. Use before you call delegate_task, or for 'swarm this', parallel workers, a model race, a second opinion, or a cross-vendor review."
 ---
 
 # T3 orchestrate
 
-How to use T3 Code's delegation well. The tool schemas say what each parameter does. This page says which to pick and what goes wrong. The tools may load late, so search for `delegate_task` once before you call it missing. Without it you are not in T3 Code: this skill does not apply, so say so and use your harness's own subagents.
+How to use T3 Code's delegation well. The tool schemas say what each parameter does. This page says which to pick and what goes wrong. The tools may load late, so search for `delegate_task` once before you call it missing. Without it you are not in T3 Code: use native subagents, and say in the result that no other vendor's model took part.
 
 ## Pick the smallest thing that works
 
@@ -36,7 +36,17 @@ A delegate sees only `task`. It has no history, does not know what you decided, 
 - a scratch directory of its own, by exact path. Every delegate shares one machine, and a worker that cleaned up "the newest `/tmp` folder" deleted another worker's files. It deletes only that path;
 - "Do this work yourself. Do not delegate or spawn subagents." Without it, a worker may run its own team.
 
-A worktree starts from your last **commit**. Uncommitted edits stay behind without a warning, so commit first, or paste the diff. A shared delegate sees your uncommitted edits, and can also change them: nothing enforces read-only. Tell it not to edit, leave the files alone while it reads, and run `git status` afterwards.
+A worktree starts from your last **commit**. Uncommitted edits stay behind without a warning, so commit first. When the work must stay uncommitted, make a snapshot commit, which leaves your branch, index, and files alone:
+
+```bash
+i=$(mktemp) && cp "$(git rev-parse --git-path index)" "$i"
+GIT_INDEX_FILE=$i git add -A
+git commit-tree -p HEAD -m snapshot "$(GIT_INDEX_FILE=$i git write-tree)"
+```
+
+It prints a SHA. Tell the delegate to run `git checkout --detach <sha>` first. Ignored files are not in it.
+
+A shared delegate sees your uncommitted edits, and can also change them: nothing enforces read-only. Tell it not to edit, leave the files alone while it reads, and run `git status` afterwards.
 
 Tell an implementer to commit in its worktree and to end with the SHA, the commands it ran with their output, and anything it left out or was unsure about.
 
@@ -59,6 +69,7 @@ A child's worktree belongs to the same repository, so its commits are already re
 
 ## Patterns
 
-- **Fan out.** Split by files or behavior that do not overlap. If two slices need the same function, that function is one slice, or it lands first as its own commit that both start from.
-- **Compete and graft.** For a choice that is expensive to reverse: the same brief to two or three worktree delegates, at least one from another vendor. Read every candidate, pick the one that is easiest to extend, and take the best parts of the rest by hand. Skip it when the shape is already clear.
+- **Fan out.** Split by files or behavior that do not overlap. If two slices need the same function, that function is one slice, or it lands first as its own commit that both start from. Aggregate the results yourself: a slice without a result is a gap, never a pass.
+- **Race.** The same brief to several workers, when you want the first pass or the best of N. Declare the selection rule before you start them. To compare models, name each worker's model. A brief that measures names the exact SHA, the sample count, and the order, and a result that does not record them does not count.
+- **Compete and graft.** For a choice that is expensive to reverse. Load the `arena` skill. Skip it when the shape is already clear.
 - **Independent check.** A fresh delegate from another vendor gets the requirements and the commit, never the author's walkthrough. It must prove each claim with a command and its verbatim output. Rerun what you act on.

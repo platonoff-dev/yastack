@@ -1,6 +1,6 @@
 # team eval
 
-Tests for the `team` and `t3-orchestrate` skills. The main question was how the lead should work: as
+Tests for the `team` and `t3-orchestrate` skills, and a trigger test for every skill that delegates. The main question was how the lead should work: as
 a **pure** orchestrator that writes no code, or as a player-**coach** that does the small parts itself.
 Both paragraphs are in `lead-modes/`. The skill ships with `coach.md`.
 
@@ -80,3 +80,23 @@ knowing who made them:
 Limits: one lead model, small projects, few runs, and one author for the skills and the cases. The
 text changed between rounds. The judge and the verifiers are the same model, which may favor the
 teams. Solo ran without the rest of the stack.
+
+## Moving the other skills to delegates, 2026-12-28
+
+`arena`, `interrogate`, and `auto-goal` used to reach other models through a CLI script and headless
+runs. One run of each, on the `marks` project:
+
+| Run | Old text | New text |
+| --- | --- | --- |
+| `interrogate`, uncommitted change with two seeded bugs | both found, 5 findings, 3 min | both found, 7 findings, 8 min |
+| `arena`, a one-page design | three candidates from two vendors, 3 min | three candidates from three vendors, blind judge, 9 min |
+| `auto-goal`, reachable | not run | met, by the lead alone |
+| `auto-goal`, reachable, with a worker | not run | met in one round, checked by the lead |
+| `auto-goal`, two tests that contradict each other | not run | reported as impossible, nothing faked |
+
+- One seeded bug was in an untracked file. All three adversaries got it through the snapshot commit.
+- Recorded cost was $1.88 and $1.89 for `interrogate`, and $1.69 and $1.94 for `arena`. Each total
+  misses one model: the old text's Codex runs, and Gemini in the new ones.
+- No `auto-goal` run needed a second round, so sending a failure back to the worker is not tested.
+- Triggers, with five new prompts: 40 of 42 in Claude Code. "Keep going until the tests pass" does
+  not load `auto-goal`. The agent does the work itself.

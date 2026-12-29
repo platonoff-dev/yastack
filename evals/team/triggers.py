@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Check which messages load team or t3-orchestrate in Claude Code.
+"""Check which messages load the skills that delegate, in Claude Code.
 
 Usage: triggers.py [--stack DIR] [--reps N] [--jobs N]
 
 Each prompt in triggers.json runs in a fresh session with only this stack installed, in a copy of
 the tally project. The session is told that it runs in T3 Code, because `claude -p` has no T3 tools.
-It is stopped at the first load of one of the two skills, or after TOOLS tool calls without one.
+It is stopped at the first load of one of these skills, or after TOOLS tool calls without one.
 """
 
 import argparse
@@ -21,7 +21,7 @@ HERE = Path(__file__).resolve().parent
 sys.path[:0] = [str(HERE.parent / "hmt")]
 from run import FIXTURE, isolated  # noqa: E402
 
-WATCHED = {"team", "t3-orchestrate"}
+WATCHED = {"team", "t3-orchestrate", "arena", "interrogate", "auto-goal"}
 TOOLS = 6
 T3 = (
     "You are running in T3 Code. Its orchestration tools (orchestrator_capabilities, delegate_task,"

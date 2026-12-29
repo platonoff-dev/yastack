@@ -1,6 +1,8 @@
 # yastack
 
-Yes, yet another stack of AI skills. A personal skill stack that runs across **Claude Code**, **Antigravity CLI (`agy`)**, and **Codex CLI** from one repository.
+Yes, yet another stack of AI skills. A personal skill stack for [T3 Code](https://github.com/pingdotgg/t3code) and the agents it runs: **Claude Code**, **Codex**, and **Antigravity (`agy`)**.
+
+Skills that need a second model or a team of agents (`team`, `arena`, `interrogate`, `auto-goal`, and the review step in `ship`) use T3 Code's `delegate_task`. The rest also work in each agent on its own. Outside T3 Code, the delegating skills fall back to native subagents, without another vendor's model.
 
 Two ideas taken from [pstack](https://github.com/cursor/plugins/tree/main/pstack):
 
@@ -10,6 +12,8 @@ Two ideas taken from [pstack](https://github.com/cursor/plugins/tree/main/pstack
 Everything else grows from real use, one observed failure at a time.
 
 ## Install
+
+Install the plugin in every agent you use in T3 Code. Delegates load skills from their own agent's plugin.
 
 ### All providers at once (recommended)
 
@@ -109,4 +113,4 @@ codex plugin add yastack@yastack
 
 ## Adopt from pstack
 
-Use `/adopt-skill <pstack URL or path>` (or `$adopt-skill`) from this project. The project skill copies one item, replaces Cursor tools with provider-agnostic instructions, and rejects unmet required dependencies. It lives in `.agents/skills/adopt-skill/`.
+Use `/adopt-skill <pstack URL or path>` (or `$adopt-skill`) from this project. The project skill copies one item, replaces Cursor tools with T3 Code's and with provider-agnostic instructions, and rejects unmet required dependencies. It lives in `.agents/skills/adopt-skill/`.
